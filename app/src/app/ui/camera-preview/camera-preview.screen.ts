@@ -20,11 +20,17 @@ import {
   type EvalCaptureState,
 } from '../../application/eval-capture';
 import type { CameraFailure } from '../../application/ports/camera.port';
-import { addToTally, EMPTY_TALLY, totalCards } from '../../domain/tally';
+import {
+  INITIAL_SESSION_STATE,
+  TallySession,
+  type TallySessionState,
+} from '../../application/tally-session';
+import { totalCards } from '../../domain/tally';
 import { CAMERA_PORT } from '../camera.token';
 import { CARD_DETECTOR_PORT } from '../card-detector.token';
 import { OCR_PORT } from '../ocr.token';
 import { PHOTO_STORE_PORT } from '../photo-store.token';
+import { SESSION_STORAGE_PORT } from '../session-storage.token';
 
 const FAILURE_MESSAGES: Record<CameraFailure, string> = {
   'permission-denied':
@@ -51,8 +57,11 @@ export class CameraPreviewScreen implements OnDestroy {
     inject(PHOTO_STORE_PORT),
     (state) => this.captureState.set(state),
   );
-  /** Kept while the app stays open: not saved yet. */
-  protected readonly tally = signal(EMPTY_TALLY);
+  protected readonly sessionState = signal<TallySessionState>(INITIAL_SESSION_STATE);
+  private readonly session = new TallySession(inject(SESSION_STORAGE_PORT), (state) =>
+    this.sessionState.set(state),
+  );
+  protected readonly tally = computed(() => this.sessionState().tally);
   protected readonly total = computed(() => totalCards(this.tally()));
   protected readonly readingState = signal<ReadingState>(INITIAL_READING_STATE);
   private readonly reading = new CardReading(
@@ -60,7 +69,7 @@ export class CameraPreviewScreen implements OnDestroy {
     this.detector,
     inject(OCR_PORT),
     (state) => this.readingState.set(state),
-    (card) => this.tally.update((tally) => addToTally(tally, card)),
+    (card) => void this.session.add(card),
   );
   protected readonly scanState = signal<ScanState>(INITIAL_SCAN_STATE);
   private readonly scan = new CardScan(this.detector, (state) => {
@@ -76,6 +85,10 @@ export class CameraPreviewScreen implements OnDestroy {
     },
     (frame) => this.scan.handleFrame(frame),
   );
+
+  constructor() {
+    void this.session.restore();
+  }
 
   protected readonly isActive = computed(() => {
     const { status } = this.state();
@@ -109,7 +122,7 @@ export class CameraPreviewScreen implements OnDestroy {
   }
 
   protected resetTally(): void {
-    if (window.confirm('Effacer toutes les cartes comptées ?')) this.tally.set(EMPTY_TALLY);
+    if (window.confirm('Effacer toutes les cartes comptées ?')) void this.session.reset();
   }
 
   protected calibrate(): void {

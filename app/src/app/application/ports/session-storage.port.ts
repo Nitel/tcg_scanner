@@ -1,8 +1,9 @@
-import type { ScanSession } from '../../domain/scan-session';
+import type { Tally } from '../../domain/tally';
 
 /** Local persistence of the current session (ADR 003). */
 export interface SessionStoragePort {
-  load(): Promise<ScanSession | undefined>;
-  save(session: ScanSession): Promise<void>;
+  /** `undefined` when nothing is saved. Rejects when the saved data cannot be read. */
+  load(): Promise<Tally | undefined>;
+  save(tally: Tally): Promise<void>;
   clear(): Promise<void>;
 }

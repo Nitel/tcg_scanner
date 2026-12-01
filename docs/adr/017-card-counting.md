@@ -23,4 +23,4 @@ L'ADR 006 compte une carte par passage et prévoit qu'un numéro différent, san
 - Tout objet qui entre puis sort sans numéro (main, dos de carte) compte en `unreadable`.
 - Après une interruption, une carte restée dans le cadre est vue comme nouvelle et peut être comptée deux fois.
 - La lecture continue sollicite la batterie.
-- Le total n'est pas encore sauvegardé : fermer l'app l'efface.
+- Le total est sauvegardé dans IndexedDB après chaque changement (ADR 003) ; le passage en cours ne l'est pas.

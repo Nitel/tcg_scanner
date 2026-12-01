@@ -62,6 +62,14 @@
   }
 }
 <p>Comptées : {{ total() }} · dont illisibles : {{ tally().unreadable }}</p>
+@if (sessionState().problem === 'load-failed') {
+  <p role="alert">
+    Le total enregistré est illisible. Rien ne sera sauvegardé avant une remise à zéro.
+  </p>
+}
+@if (sessionState().problem === 'save-failed') {
+  <p role="alert">La sauvegarde a échoué : le total sera perdu si l’app se ferme.</p>
+}
 @if (stats(); as stats) {
   <p class="diagnostics">
     analyse {{ stats.width }} × {{ stats.height }} · {{ stats.framesPerSecond ?? '…' }} images/s
@@ -118,5 +126,7 @@
       }
     </tbody>
   </table>
+}
+@if (total() > 0 || sessionState().problem === 'load-failed') {
   <button type="button" (click)="resetTally()">Remettre à zéro</button>
 }
