@@ -2,7 +2,7 @@
 
 App qui scanne du bulk de cartes One Piece TCG (set OP18) : lecture du numéro imprimé par OCR, identification hors ligne, export CSV/JSON trié.
 
-> État : détection d’une carte et lecture et comptage en place ; catalogue et export à venir. Fonctionne sans autorisation Internet. Voir [docs/STATUS.md](docs/STATUS.md).
+> État : détection d’une carte et lecture, comptage et catalogue en place ; export à venir. Fonctionne sans autorisation Internet. Voir [docs/STATUS.md](docs/STATUS.md).
 
 ## Prérequis
 - git (macOS : `xcode-select --install`)
@@ -24,6 +24,7 @@ npm test       # tests unitaires
 npm run lint
 npm run format
 npm run build
+npm run catalog:generate   # catalogue local, à faire avant android:sync (voir tools/catalog)
 ```
 
 ## Lancer sur un téléphone Android (débogage USB)
