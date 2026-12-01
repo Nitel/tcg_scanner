@@ -35,6 +35,20 @@ p {
   font-variant-numeric: tabular-nums;
 }
 
+table {
+  width: 100%;
+  margin: 1rem 0;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+  padding: 0.25rem 0.5rem;
+  border-bottom: 1px solid #ccc;
+  text-align: left;
+}
+
 .diagnostics {
   font-size: 0.875rem;
 }
