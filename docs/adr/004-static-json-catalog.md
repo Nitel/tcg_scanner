@@ -13,6 +13,8 @@ Un script (`tools/catalog`) génère `catalog.op18.json` sur le poste du dévelo
 - Champs : `card_number`, `set_id` (`OP18`, le produit qui contient la carte), `colors`, `rarity`. Ni image, ni texte d'effet, ni nom.
 - Numéro sans entrée de base dans la liste OP-18 : rareté lue dans la liste de son set d'origine.
 
+Relevé du 2026-12-01 : la liste française n'a pas les variantes `OP18-049_p1` et `OP17-040_p2` ; numéros, raretés et couleurs de base identiques.
+
 Relevé du 2026-11-27 (EN) : 159 entrées, 125 numéros, mêmes numéros en FR. 119 sont des `OP18`. Les 6 autres, d'autres préfixes, n'y figurent qu'en variante.
 
 ## Alternatives rejetées

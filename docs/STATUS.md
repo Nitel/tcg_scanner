@@ -8,9 +8,9 @@ Dernière mise à jour : 2026-11-28
 - Vérifié en local : format, lint, 63 tests (images fabriquées), build.
 
 ## En cours
-Comptage fusionné (PR #8). `feat/session-storage` (105 tests) : à pousser et relire. Total sauvegardé dans IndexedDB, sauvegarde cloud Android désactivée.
-- [x] sur le téléphone : un total fictif enregistré réapparaît après une fermeture forcée
-- [x] essais avec de vraies cartes concluants
+Sauvegarde du total fusionnée (PR #9). `feat/catalog` : script de catalogue (5 tests) et affichage rareté/couleur (113 tests), à pousser et relire.
+- [x] 125 numéros générés ; les 32 numéros du jeu d'essai sont trouvés ; catalogue et pages ignorés par git
+- [x] sur le téléphone : affichage vérifié avec de vraies cartes, concluant
 
 Limite du comptage (ADR 017) : sans vider le cadre, un doublon à la suite et un dos ne sont pas comptés. Non vérifié : total sur une série d'une trentaine de cartes.
 
@@ -20,8 +20,9 @@ Anomalie ouverte : une fois, une sortie détectée après environ 15 secondes. P
 Rien.
 
 ## Prochaine étape
-1. Catalogue OP18 (script, ADR 004), puis tri et export CSV/JSON (ADR 007, 015).
-2. Mode pile : nouvelle carte au mouvement (immobile, mouvement, immobile), même numéro ou dos compris. Demandera un ADR.
+1. Langue EN/FR : attend environ 15 photos de cartes françaises avec `truth.txt`. Quantités séparées par langue ; demandera un ADR qui amende les 002 et 007.
+2. Export CSV/JSON (ADR 007, 015), avec une colonne `language`. Ordre des couleurs : rouge, vert, bleu, violet, noir, jaune, puis multicolores.
+3. Mode pile : nouvelle carte au mouvement (immobile, mouvement, immobile), même numéro ou dos compris. Demandera un ADR.
 
 ## À vérifier
 - Autres fonds et reflets.

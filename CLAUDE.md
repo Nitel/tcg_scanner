@@ -49,7 +49,8 @@ Depuis la racine (`nvm use` d'abord) :
 | `npm start` | serveur web de dev |
 | `npm run lint` | ESLint |
 | `npm run format` / `format:check` | Prettier |
-| `npm test` / `test:watch` | tests unitaires (Vitest via `ng test`) |
+| `npm test` / `test:watch` | tests unitaires (Vitest via `ng test`, puis `node --test` pour `tools/`) |
+| `npm run catalog:generate` | génère le catalogue local (non versionné) |
 | `npm run build` | build web |
 | `npm run android:sync` | build puis `cap sync android` |
 | `npm run android:open` | ouvre Android Studio |

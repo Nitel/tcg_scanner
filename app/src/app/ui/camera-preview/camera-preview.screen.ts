@@ -25,9 +25,12 @@ import {
   TallySession,
   type TallySessionState,
 } from '../../application/tally-session';
+import type { Catalog } from '../../domain/catalog';
 import { totalCards } from '../../domain/tally';
 import { CAMERA_PORT } from '../camera.token';
 import { CARD_DETECTOR_PORT } from '../card-detector.token';
+import { cardDetails } from '../card-details';
+import { CATALOG_PORT } from '../catalog.token';
 import { OCR_PORT } from '../ocr.token';
 import { PHOTO_STORE_PORT } from '../photo-store.token';
 import { SESSION_STORAGE_PORT } from '../session-storage.token';
@@ -57,6 +60,21 @@ export class CameraPreviewScreen implements OnDestroy {
     inject(PHOTO_STORE_PORT),
     (state) => this.captureState.set(state),
   );
+  /** `null` while loading, `undefined` when there is none. */
+  private readonly catalog = signal<Catalog | null | undefined>(null);
+  protected readonly catalogMissing = computed(() => this.catalog() === undefined);
+  protected readonly currentCard = computed(() => {
+    const catalog = this.catalog();
+    const cardNumber = this.readingState().cardNumber;
+    return catalog && cardNumber ? cardDetails(catalog, cardNumber) : undefined;
+  });
+  protected readonly lines = computed(() => {
+    const catalog = this.catalog();
+    return this.tally().lines.map((line) => ({
+      ...line,
+      details: catalog ? cardDetails(catalog, line.cardNumber) : undefined,
+    }));
+  });
   protected readonly sessionState = signal<TallySessionState>(INITIAL_SESSION_STATE);
   private readonly session = new TallySession(inject(SESSION_STORAGE_PORT), (state) =>
     this.sessionState.set(state),
@@ -88,6 +106,9 @@ export class CameraPreviewScreen implements OnDestroy {
 
   constructor() {
     void this.session.restore();
+    void inject(CATALOG_PORT)
+      .load()
+      .then((catalog) => this.catalog.set(catalog));
   }
 
   protected readonly isActive = computed(() => {
