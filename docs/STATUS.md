@@ -8,10 +8,16 @@ Dernière mise à jour : 2026-11-28
 - Vérifié en local : format, lint, 63 tests (images fabriquées), build.
 
 ## En cours
-PR 1 de l'intégration, `feat/ocr-reading` (ADR 016, 83 tests) : à pousser et relire.
-- Plugin ML Kit maison, app sans autorisation Internet.
-- 30 / 32 photos relues en JPEG, aucune fausse lecture.
-- En direct sur téléphone : numéros bien lus, rapide et fluide, cartes brillantes comprises ; un dos reste en « Lecture… ».
+Lecture en direct fusionnée (PR #7). PR 2, `feat/card-counting` (ADR 017, 93 tests) : à pousser et relire.
+
+Validé sur le téléphone :
+- cadre vidé entre deux cartes : dos compté en illisible, deux cartes identiques comptées 2 ;
+- cartes glissées ou en pile avec des numéros différents : comptées ;
+- remise à zéro avec confirmation.
+
+Limite constatée, conforme à l'ADR 017 : sans vider le cadre, un doublon à la suite et un dos ne sont pas comptés (voir mode pile).
+
+Non vérifié : total et quantités sur une série d'une trentaine de cartes.
 
 Anomalie ouverte : une fois, une sortie détectée après environ 15 secondes. Pas reproduite sur un peu moins de 40 cartes ; cause inconnue. Si elle revient, relever la valeur « occupation » (au-dessus de 25 % : cadre non vu comme vide ; près de 0 % : erreur de logique).
 
@@ -19,9 +25,9 @@ Anomalie ouverte : une fois, une sortie détectée après environ 15 secondes. P
 Rien.
 
 ## Prochaine étape
-1. PR 2, `feat/card-counting` : comptage (ADR 006), `unreadable`, liste à l'écran ; deux lectures identiques pour changer de numéro pendant un même passage.
-2. Mode pile : les cartes sont empilées sous la caméra, on retire celle du dessus pour lire la suivante. La zone ne se vide qu'à la fin. Piste : nouvelle carte au changement de numéro ; pour deux cartes identiques à la suite, repérer le mouvement du retrait (immobile, mouvement, immobile). Demandera un ADR qui revoit l'ADR 006.
-3. Comptage et anti-doublon, catalogue, tri et export.
+1. Sauvegarde du total dans IndexedDB (`SessionStoragePort`) : aujourd'hui fermer l'app l'efface.
+2. Catalogue OP18 (script, ADR 004), puis tri et export CSV/JSON (ADR 007, 015).
+3. Mode pile : les cartes sont empilées sous la caméra, on retire celle du dessus pour lire la suivante. La zone ne se vide qu'à la fin. Piste : nouvelle carte au changement de numéro (ADR 017) ; pour deux cartes identiques à la suite, repérer le mouvement du retrait (immobile, mouvement, immobile). Demandera un ADR.
 
 ## À vérifier
 - Autres fonds et reflets.

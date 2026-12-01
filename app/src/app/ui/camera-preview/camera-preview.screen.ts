@@ -20,6 +20,7 @@ import {
   type EvalCaptureState,
 } from '../../application/eval-capture';
 import type { CameraFailure } from '../../application/ports/camera.port';
+import { addToTally, EMPTY_TALLY, totalCards } from '../../domain/tally';
 import { CAMERA_PORT } from '../camera.token';
 import { CARD_DETECTOR_PORT } from '../card-detector.token';
 import { OCR_PORT } from '../ocr.token';
@@ -50,12 +51,16 @@ export class CameraPreviewScreen implements OnDestroy {
     inject(PHOTO_STORE_PORT),
     (state) => this.captureState.set(state),
   );
+  /** Kept while the app stays open: not saved yet. */
+  protected readonly tally = signal(EMPTY_TALLY);
+  protected readonly total = computed(() => totalCards(this.tally()));
   protected readonly readingState = signal<ReadingState>(INITIAL_READING_STATE);
   private readonly reading = new CardReading(
     this.camera,
     this.detector,
     inject(OCR_PORT),
     (state) => this.readingState.set(state),
+    (card) => this.tally.update((tally) => addToTally(tally, card)),
   );
   protected readonly scanState = signal<ScanState>(INITIAL_SCAN_STATE);
   private readonly scan = new CardScan(this.detector, (state) => {
@@ -101,6 +106,10 @@ export class CameraPreviewScreen implements OnDestroy {
 
   protected toggleCapture(event: Event): void {
     this.capture.setEnabled((event.target as HTMLInputElement).checked);
+  }
+
+  protected resetTally(): void {
+    if (window.confirm('Effacer toutes les cartes comptées ?')) this.tally.set(EMPTY_TALLY);
   }
 
   protected calibrate(): void {

@@ -60,8 +60,8 @@
       <p role="alert">La lecture de texte ne fonctionne pas sur cet appareil.</p>
     }
   }
-  <p>Entrées : {{ scan.entries }} · Sorties : {{ scan.exits }}</p>
 }
+<p>Comptées : {{ total() }} · dont illisibles : {{ tally().unreadable }}</p>
 @if (stats(); as stats) {
   <p class="diagnostics">
     analyse {{ stats.width }} × {{ stats.height }} · {{ stats.framesPerSecond ?? '…' }} images/s
@@ -91,3 +91,32 @@
     ></div>
   }
 </div>
+
+@if (total() > 0) {
+  <table>
+    <caption>
+      Cartes comptées
+    </caption>
+    <thead>
+      <tr>
+        <th scope="col">Numéro</th>
+        <th scope="col">Quantité</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (line of tally().lines; track line.cardNumber) {
+        <tr>
+          <td>{{ line.cardNumber }}</td>
+          <td>{{ line.quantity }}</td>
+        </tr>
+      }
+      @if (tally().unreadable) {
+        <tr>
+          <td>Illisibles</td>
+          <td>{{ tally().unreadable }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+  <button type="button" (click)="resetTally()">Remettre à zéro</button>
+}

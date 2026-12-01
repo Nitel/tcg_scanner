@@ -1,4 +1,5 @@
 import { findCardNumbers, type CardNumber } from '../domain/card-number';
+import { CardPassage } from '../domain/card-passage';
 import { DEFAULT_PRESENCE_SETTINGS } from '../domain/card-presence';
 import type { ScanState } from './card-scan';
 import { expandArea } from './crop-frame';
@@ -7,7 +8,7 @@ import type { CardDetectorPort } from './ports/card-detector.port';
 import type { OcrPort } from './ports/ocr.port';
 
 export interface ReadingState {
-  /** Number of the last card that entered the zone, once read. */
+  /** Number last counted for the last card that entered the zone. */
   readonly cardNumber: CardNumber | undefined;
   readonly attempts: number;
   /** Duration of the last attempt, image capture included. */
@@ -26,12 +27,22 @@ export const INITIAL_READING_STATE: ReadingState = {
 /** Image sent to the OCR: the zone and a margin, halved (best setting of ADR 008). */
 const MARGIN = 0.1;
 const SCALE = 0.5;
+/** Once counted, the card is still checked, less often, in case another one slid over it. */
+const RECHECK_MS = 300;
 
-/** Reads the number of the card lying still in the zone, retrying until it is read or leaves. */
+/**
+ * Reads the card lying still in the zone and reports each card to count: a number, or
+ * `undefined` for a card that left unread (ADR 006, ADR 017).
+ */
 export class CardReading {
   private state = INITIAL_READING_STATE;
-  /** Entry count of the card being read. */
-  private entry = 0;
+  private readonly passage = new CardPassage();
+  /** Scan counters already handled. */
+  private entries = 0;
+  private exits = 0;
+  /** Identifies the current passage, to drop late results. */
+  private generation = 0;
+  private lastAttemptEnd = 0;
   private present = false;
   private busy = false;
 
@@ -40,29 +51,43 @@ export class CardReading {
     private readonly detector: Pick<CardDetectorPort, 'zoneFor'>,
     private readonly ocr: OcrPort,
     private readonly onState: (state: ReadingState) => void,
+    private readonly onCard: (cardNumber: CardNumber | undefined) => void,
     private readonly now: () => number = () => performance.now(),
   ) {}
 
   /** To call on every scan state. Resolves once a triggered attempt is over. */
   async handleScan(scan: ScanState): Promise<void> {
     this.present = scan.cardPresent;
-    if (scan.entries !== this.entry) {
-      this.entry = scan.entries;
+    // The scan counters restart on calibration.
+    if (scan.entries < this.entries || scan.exits < this.exits) {
+      this.entries = 0;
+      this.exits = 0;
+    }
+    if (scan.exits > this.exits) {
+      this.exits = scan.exits;
+      if (this.passage.end()) this.onCard(undefined);
+    }
+    if (scan.entries > this.entries) {
+      this.entries = scan.entries;
+      this.generation++;
+      this.passage.start();
       this.emit(INITIAL_READING_STATE);
     }
     const still =
       (scan.observation?.motion ?? Infinity) <= DEFAULT_PRESENCE_SETTINGS.maxStableMotion;
-    if (!this.present || !still || this.busy || this.state.cardNumber) return;
+    const tooSoon = this.state.cardNumber && this.now() - this.lastAttemptEnd < RECHECK_MS;
+    if (!this.present || !still || this.busy || tooSoon) return;
 
     this.busy = true;
     try {
-      await this.attempt(this.entry);
+      await this.attempt(this.generation);
     } finally {
       this.busy = false;
+      this.lastAttemptEnd = this.now();
     }
   }
 
-  private async attempt(entry: number): Promise<void> {
+  private async attempt(generation: number): Promise<void> {
     const start = this.now();
     let lines: readonly string[];
     try {
@@ -73,16 +98,18 @@ export class CardReading {
       if (!image) return;
       lines = await this.ocr.recognizeText(image);
     } catch {
-      if (entry === this.entry) this.emit({ ...this.state, failed: true });
+      if (generation === this.generation) this.emit({ ...this.state, failed: true });
       return;
     }
     // The card left or was replaced while reading: the text may belong to another image.
-    if (entry !== this.entry || !this.present) return;
+    if (generation !== this.generation || !this.present) return;
 
     const numbers = findCardNumbers(lines.join('\n'), { correctConfusions: false });
+    // Several different numbers would be a guess: better to try again.
+    const counted = numbers.length === 1 ? this.passage.read(numbers[0]!) : undefined;
+    if (counted) this.onCard(counted);
     this.emit({
-      // Several different numbers would be a guess: better to try again.
-      cardNumber: numbers.length === 1 ? numbers[0] : undefined,
+      cardNumber: counted ?? this.state.cardNumber,
       attempts: this.state.attempts + 1,
       lastAttemptMs: Math.round(this.now() - start),
       failed: false,

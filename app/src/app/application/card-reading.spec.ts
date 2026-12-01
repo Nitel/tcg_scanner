@@ -11,11 +11,14 @@ describe('CardReading', () => {
   let reading: CardReading;
   let release: (() => void) | undefined;
   let holdOcr: boolean;
+  let cards: (string | undefined)[];
+  let time: number;
 
   const scan = (entries: number, cardPresent = true, motion = 1): ScanState => ({
     ...INITIAL_SCAN_STATE,
     calibration: 'done',
     entries,
+    exits: cardPresent ? entries - 1 : entries,
     cardPresent,
     observation: { occupancy: 1, coverage: 1, motion },
   });
@@ -25,6 +28,8 @@ describe('CardReading', () => {
     captures = 0;
     holdOcr = false;
     release = undefined;
+    cards = [];
+    time = 0;
     reading = new CardReading(
       {
         captureArea: async () => {
@@ -42,11 +47,12 @@ describe('CardReading', () => {
         },
       },
       (next) => (state = next),
-      () => 0,
+      (card) => cards.push(card),
+      () => time,
     );
   });
 
-  it('reads a still card, then stops reading it', async () => {
+  it('counts a still card once, and checks it again only after a delay', async () => {
     texts = ['Fictive name\nOP18-001 C'];
 
     await reading.handleScan(scan(1));
@@ -54,6 +60,11 @@ describe('CardReading', () => {
 
     expect(state).toMatchObject({ cardNumber: 'OP18-001', attempts: 1 });
     expect(captures).toBe(1);
+    texts = ['OP18-001'];
+    time = 300;
+    await reading.handleScan(scan(1));
+    expect(captures).toBe(2);
+    expect(cards).toEqual(['OP18-001']);
   });
 
   it('waits for a card that is still', async () => {
@@ -61,6 +72,31 @@ describe('CardReading', () => {
     await reading.handleScan(scan(0, false));
 
     expect(captures).toBe(0);
+  });
+
+  it('counts a card that left unread as unreadable', async () => {
+    await reading.handleScan(scan(1));
+    await reading.handleScan(scan(1, false));
+    await reading.handleScan(scan(1, false));
+
+    expect(cards).toEqual([undefined]);
+  });
+
+  it('counts a card slid over another once read twice', async () => {
+    texts = ['OP18-001', 'OP18-002', 'OP18-002'];
+
+    for (time = 0; time <= 600; time += 300) await reading.handleScan(scan(1));
+    await reading.handleScan(scan(1, false));
+
+    expect(cards).toEqual(['OP18-001', 'OP18-002']);
+  });
+
+  it('does not count a passage cut by an interruption or a calibration', async () => {
+    await reading.handleScan(scan(1, true, 40));
+
+    await reading.handleScan(INITIAL_SCAN_STATE);
+
+    expect(cards).toEqual([]);
   });
 
   it('retries until the number is read', async () => {
@@ -94,6 +130,7 @@ describe('CardReading', () => {
 
     expect(captures).toBe(1);
     expect(state.cardNumber).toBeUndefined();
+    expect(cards).toEqual([undefined]);
   });
 
   it('reports a failing engine and keeps trying', async () => {
