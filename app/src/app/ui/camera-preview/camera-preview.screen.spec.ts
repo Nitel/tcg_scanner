@@ -3,6 +3,7 @@ import { CameraError, type CameraPort } from '../../application/ports/camera.por
 import type { CardDetectorPort } from '../../application/ports/card-detector.port';
 import { CAMERA_PORT } from '../camera.token';
 import { CARD_DETECTOR_PORT } from '../card-detector.token';
+import { CATALOG_PORT } from '../catalog.token';
 import { OCR_PORT } from '../ocr.token';
 import { PHOTO_STORE_PORT } from '../photo-store.token';
 import { SESSION_STORAGE_PORT } from '../session-storage.token';
@@ -26,6 +27,7 @@ describe('CameraPreviewScreen', () => {
         { provide: CAMERA_PORT, useValue: camera },
         { provide: CARD_DETECTOR_PORT, useValue: detector },
         { provide: OCR_PORT, useValue: { recognizeText: () => Promise.resolve([]) } },
+        { provide: CATALOG_PORT, useValue: { load: () => Promise.resolve(undefined) } },
         {
           provide: SESSION_STORAGE_PORT,
           useValue: { load: () => Promise.resolve(undefined) },

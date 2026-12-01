@@ -1,7 +1,7 @@
-import type { CardNumber } from '../../domain/card-number';
-import type { CatalogCard } from '../../domain/catalog-card';
+import type { Catalog } from '../../domain/catalog';
 
 /** Local card catalog (ADR 004). */
 export interface CatalogPort {
-  findByNumber(cardNumber: CardNumber): Promise<CatalogCard | undefined>;
+  /** `undefined` when no usable catalog was built into the app. */
+  load(): Promise<Catalog | undefined>;
 }
