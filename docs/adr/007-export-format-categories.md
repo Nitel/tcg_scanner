@@ -1,6 +1,6 @@
 # ADR 007 : format d'export et catégories de sortie
 
-- Statut : Accepté (amendé par ADR 015)
+- Statut : Accepté (amendé par ADR 015 et 018)
 - Date : 2026-11-27
 
 ## Contexte
