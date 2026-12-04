@@ -24,5 +24,11 @@ Foil : une étoile au-dessus du numéro (variante, ADR 005). Sa détection n'est
 ## Conséquences
 - Pour `other_set` et `unreadable`, les champs inconnus restent vides.
 - CSV séparé par `;`, UTF-8 avec BOM (tableur en français). Raretés triées `SEC, SR, R, L, UC, C, P`. Carte multicolore en une seule ligne (`red/green`), classée après les monocolores.
-- `TODO(à vérifier)` : ordre des couleurs.
-- `TODO(à vérifier)` : moyen d'écrire et partager le fichier sur Android.
+
+## Précisions (2026-12-04)
+- Colonnes : `category, set_id, card_number, language, color, rarity, quantity` (langue : ADR 018). Une ligne par catégorie, numéro et langue ; langue inconnue = vide.
+- Ordre des couleurs : rouge, vert, bleu, violet, noir, jaune, puis multicolores.
+- JSON : mêmes lignes, valeurs inconnues à `null`, couleurs en liste.
+- Fichier écrit dans le cache de l'app, puis partagé par le menu d'Android (`@capacitor/share`) : le fichier ne va que vers l'application choisie.
+- Sans catalogue, l'export est désactivé : il ne saurait pas distinguer `op18` de `other_set`.
+- Prévu ensuite : un catalogue de tous les sets remplirait `set_id`, `color` et `rarity` des lignes `other_set` (ADR à venir).
