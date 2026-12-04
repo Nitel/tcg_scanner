@@ -1,5 +1,6 @@
 import type { ScanState } from './card-scan';
 import { cropFrame, expandArea } from './crop-frame';
+import { timestamp } from './file-name';
 import type { CameraPort } from './ports/camera.port';
 import type { CardDetectorPort } from './ports/card-detector.port';
 import type { PhotoStorePort } from './ports/photo-store.port';
@@ -29,13 +30,6 @@ const SETTLE_FRAMES = 10;
 /** Keeps the card edges and the number even when the card is slightly off-center. */
 const MARGIN = 0.1;
 
-/** `YYYYMMDD-HHmmss`, in local time. */
-function folderName(date: Date): string {
-  const pad = (value: number): string => String(value).padStart(2, '0');
-  const day = `${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}`;
-  return `${day}-${pad(date.getHours())}${pad(date.getMinutes())}${pad(date.getSeconds())}`;
-}
-
 /** Saves one photo per card entering the zone, to build the OCR test set. */
 export class EvalCapture {
   private state = INITIAL_CAPTURE_STATE;
@@ -59,7 +53,7 @@ export class EvalCapture {
     this.emit({
       ...INITIAL_CAPTURE_STATE,
       enabled,
-      session: enabled ? folderName(this.now()) : undefined,
+      session: enabled ? timestamp(this.now()) : undefined,
     });
   }
 

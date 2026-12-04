@@ -144,6 +144,22 @@
     </tbody>
   </table>
 }
+@if (total() > 0) {
+  <div class="actions">
+    <button type="button" (click)="exportFile('csv')" [disabled]="catalogMissing()">
+      Exporter en CSV
+    </button>
+    <button type="button" (click)="exportFile('json')" [disabled]="catalogMissing()">
+      Exporter en JSON
+    </button>
+  </div>
+  @if (catalogMissing()) {
+    <p>Export impossible sans catalogue : il classe les cartes selon le set.</p>
+  }
+  @if (exportFailed()) {
+    <p role="alert">L’export a échoué.</p>
+  }
+}
 @if (total() > 0 || sessionState().problem === 'load-failed') {
   <button type="button" (click)="resetTally()">Remettre à zéro</button>
 }

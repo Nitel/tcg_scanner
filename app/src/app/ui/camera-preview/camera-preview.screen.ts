@@ -19,6 +19,7 @@ import {
   INITIAL_CAPTURE_STATE,
   type EvalCaptureState,
 } from '../../application/eval-capture';
+import { exportTally, type ExportFormat } from '../../application/export-session';
 import type { CameraFailure } from '../../application/ports/camera.port';
 import {
   INITIAL_SESSION_STATE,
@@ -32,6 +33,7 @@ import { CAMERA_PORT } from '../camera.token';
 import { CARD_DETECTOR_PORT } from '../card-detector.token';
 import { cardDetails } from '../card-details';
 import { CATALOG_PORT } from '../catalog.token';
+import { EXPORT_PORT } from '../export.token';
 import { OCR_PORT } from '../ocr.token';
 import { PHOTO_STORE_PORT } from '../photo-store.token';
 import { SESSION_STORAGE_PORT } from '../session-storage.token';
@@ -70,6 +72,8 @@ export class CameraPreviewScreen implements OnDestroy {
   /** `null` while loading, `undefined` when there is none. */
   private readonly catalog = signal<Catalog | null | undefined>(null);
   protected readonly catalogMissing = computed(() => this.catalog() === undefined);
+  private readonly exporter = inject(EXPORT_PORT);
+  protected readonly exportFailed = signal(false);
   protected readonly currentCard = computed(() => {
     const catalog = this.catalog();
     const cardNumber = this.readingState().cardNumber;
@@ -148,6 +152,17 @@ export class CameraPreviewScreen implements OnDestroy {
 
   protected toggleCapture(event: Event): void {
     this.capture.setEnabled((event.target as HTMLInputElement).checked);
+  }
+
+  protected async exportFile(format: ExportFormat): Promise<void> {
+    const catalog = this.catalog();
+    if (!catalog) return;
+    this.exportFailed.set(false);
+    try {
+      await exportTally(format, this.tally(), catalog, this.exporter);
+    } catch {
+      this.exportFailed.set(true);
+    }
   }
 
   protected resetTally(): void {
