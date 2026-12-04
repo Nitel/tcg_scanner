@@ -12,3 +12,7 @@ Toute dépendance ajoutée au-delà de ce que pose le générateur Angular est j
 | `@capacitor/share` (8.0.3) | Menu de partage Android pour l'export | Plugin officiel Capacitor (MIT), sans autorisation ni code réseau. La 9 exige Capacitor 9 | 2026-12-04 |
 
 Posées par le générateur Angular : Angular, RxJS, `tslib`, TypeScript 6.0 (la 7 n'est pas acceptée par `@angular/build`), Vitest et `jsdom` (tests).
+
+## Alertes `npm audit` acceptées
+- `tar` (≤ 8.0.1, gravité haute) : dépendance de `@capacitor/cli` 8.6.3, qui exige `^7.5.3` et n'utilise `tar` que pour créer un projet ou extraire des modèles (`spm.js`, `template.js`). Ce dépôt n'extrait jamais d'archive non fiable et le paquet n'entre pas dans l'APK. Imposer la version 8 sortirait de ce que Capacitor accepte. À reprendre à la prochaine version de `@capacitor/cli` (relevé du 2026-12-04).
+
