@@ -1,6 +1,7 @@
 import { findCardNumbers, type CardNumber } from '../domain/card-number';
-import { CardPassage } from '../domain/card-passage';
+import { CardPassage, type CountedCard } from '../domain/card-passage';
 import { DEFAULT_PRESENCE_SETTINGS } from '../domain/card-presence';
+import { languageEvidence, type Language } from '../domain/language';
 import type { ScanState } from './card-scan';
 import { expandArea } from './crop-frame';
 import type { CameraPort } from './ports/camera.port';
@@ -10,6 +11,7 @@ import type { OcrPort } from './ports/ocr.port';
 export interface ReadingState {
   /** Number last counted for the last card that entered the zone. */
   readonly cardNumber: CardNumber | undefined;
+  readonly language: Language | undefined;
   readonly attempts: number;
   /** Duration of the last attempt, image capture included. */
   readonly lastAttemptMs: number | undefined;
@@ -19,6 +21,7 @@ export interface ReadingState {
 
 export const INITIAL_READING_STATE: ReadingState = {
   cardNumber: undefined,
+  language: undefined,
   attempts: 0,
   lastAttemptMs: undefined,
   failed: false,
@@ -51,7 +54,7 @@ export class CardReading {
     private readonly detector: Pick<CardDetectorPort, 'zoneFor'>,
     private readonly ocr: OcrPort,
     private readonly onState: (state: ReadingState) => void,
-    private readonly onCard: (cardNumber: CardNumber | undefined) => void,
+    private readonly onCard: (card: CountedCard | undefined) => void,
     private readonly now: () => number = () => performance.now(),
   ) {}
 
@@ -65,7 +68,11 @@ export class CardReading {
     }
     if (scan.exits > this.exits) {
       this.exits = scan.exits;
-      if (this.passage.end()) this.onCard(undefined);
+      const ended = this.passage.end();
+      if (ended) this.onCard(ended === 'unreadable' ? undefined : ended);
+      if (ended && ended !== 'unreadable') {
+        this.emit({ ...this.state, cardNumber: ended.cardNumber, language: ended.language });
+      }
     }
     if (scan.entries > this.entries) {
       this.entries = scan.entries;
@@ -75,7 +82,7 @@ export class CardReading {
     }
     const still =
       (scan.observation?.motion ?? Infinity) <= DEFAULT_PRESENCE_SETTINGS.maxStableMotion;
-    const tooSoon = this.state.cardNumber && this.now() - this.lastAttemptEnd < RECHECK_MS;
+    const tooSoon = this.passage.isCounted && this.now() - this.lastAttemptEnd < RECHECK_MS;
     if (!this.present || !still || this.busy || tooSoon) return;
 
     this.busy = true;
@@ -104,12 +111,16 @@ export class CardReading {
     // The card left or was replaced while reading: the text may belong to another image.
     if (generation !== this.generation || !this.present) return;
 
-    const numbers = findCardNumbers(lines.join('\n'), { correctConfusions: false });
-    // Several different numbers would be a guess: better to try again.
-    const counted = numbers.length === 1 ? this.passage.read(numbers[0]!) : undefined;
+    const text = lines.join('\n');
+    // Look-alike characters are corrected (`EBO5` for `EB05`); several different numbers would be
+    // a guess, so the attempt counts for nothing.
+    const numbers = findCardNumbers(text, { correctConfusions: true });
+    const counted =
+      numbers.length === 1 ? this.passage.read(numbers[0]!, languageEvidence(text)) : undefined;
     if (counted) this.onCard(counted);
     this.emit({
-      cardNumber: counted ?? this.state.cardNumber,
+      cardNumber: counted?.cardNumber ?? this.state.cardNumber,
+      language: counted ? counted.language : this.state.language,
       attempts: this.state.attempts + 1,
       lastAttemptMs: Math.round(this.now() - start),
       failed: false,

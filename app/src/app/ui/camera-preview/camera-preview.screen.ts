@@ -26,6 +26,7 @@ import {
   type TallySessionState,
 } from '../../application/tally-session';
 import type { Catalog } from '../../domain/catalog';
+import type { Language } from '../../domain/language';
 import { totalCards } from '../../domain/tally';
 import { CAMERA_PORT } from '../camera.token';
 import { CARD_DETECTOR_PORT } from '../card-detector.token';
@@ -34,6 +35,12 @@ import { CATALOG_PORT } from '../catalog.token';
 import { OCR_PORT } from '../ocr.token';
 import { PHOTO_STORE_PORT } from '../photo-store.token';
 import { SESSION_STORAGE_PORT } from '../session-storage.token';
+
+const LANGUAGE_LABELS: Record<Language, string> = { en: 'EN', fr: 'FR' };
+
+/** Unknown language: shown with a question mark. */
+export const languageLabel = (language: Language | undefined): string =>
+  language ? LANGUAGE_LABELS[language] : '?';
 
 const FAILURE_MESSAGES: Record<CameraFailure, string> = {
   'permission-denied':
@@ -75,6 +82,7 @@ export class CameraPreviewScreen implements OnDestroy {
       details: catalog ? cardDetails(catalog, line.cardNumber) : undefined,
     }));
   });
+  protected readonly languageLabel = languageLabel;
   protected readonly sessionState = signal<TallySessionState>(INITIAL_SESSION_STATE);
   private readonly session = new TallySession(inject(SESSION_STORAGE_PORT), (state) =>
     this.sessionState.set(state),

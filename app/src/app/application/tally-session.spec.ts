@@ -3,7 +3,7 @@ import { addToTally, EMPTY_TALLY, totalCards, type Tally } from '../domain/tally
 import type { SessionStoragePort } from './ports/session-storage.port';
 import { TallySession, type TallySessionState } from './tally-session';
 
-const A = parseCardNumber('OP18-001')!;
+const A = { cardNumber: parseCardNumber('OP18-001')!, language: 'en' as const };
 
 class FakeStorage implements SessionStoragePort {
   saved: Tally | undefined;
@@ -53,7 +53,7 @@ describe('TallySession', () => {
     await session.add(A);
     await restoring;
 
-    expect(state.tally.lines).toEqual([{ cardNumber: A, quantity: 2 }]);
+    expect(state.tally.lines).toEqual([{ ...A, quantity: 2 }]);
     expect(storage.saved).toEqual(state.tally);
   });
 

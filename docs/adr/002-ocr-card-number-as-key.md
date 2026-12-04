@@ -1,6 +1,6 @@
 # ADR 002 : OCR du numéro imprimé, clé = numéro de carte
 
-- Statut : Accepté
+- Statut : Accepté (amendé par ADR 018)
 - Date : 2026-11-27
 
 ## Contexte
@@ -14,7 +14,7 @@ La carte est identifiée uniquement par son numéro (ex. `OP18-042`), lu par OCR
 - OCR du nom : dépend de la langue.
 
 ## Conséquences
-- La langue de la carte n'est pas connue.
+- La langue de la carte n'est pas connue du numéro : elle se déduit du texte lu (ADR 018).
 - Les variantes d'un même numéro sont indiscernables (voir ADR 005).
 - Une carte réimprimée dans OP-18 (ex. `OP17-119`) ne se distingue pas de l'originale.
 - La normalisation des confusions OCR (`O`/`0`, etc.) est une logique du domaine, testée.

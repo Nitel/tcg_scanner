@@ -1,4 +1,4 @@
-import type { CardNumber } from '../domain/card-number';
+import type { CountedCard } from '../domain/card-passage';
 import { addToTally, EMPTY_TALLY, type Tally } from '../domain/tally';
 import type { SessionStoragePort } from './ports/session-storage.port';
 
@@ -14,7 +14,7 @@ export const INITIAL_SESSION_STATE: TallySessionState = { tally: EMPTY_TALLY, pr
 export class TallySession {
   private state = INITIAL_SESSION_STATE;
   /** Cards counted before the saved tally was loaded. */
-  private early: (CardNumber | undefined)[] | undefined = [];
+  private early: (CountedCard | undefined)[] | undefined = [];
   /** Writes run one after the other, so that the last one wins. */
   private writes: Promise<void> = Promise.resolve();
 
@@ -40,9 +40,9 @@ export class TallySession {
   }
 
   /** `undefined` adds an unreadable card. */
-  add(cardNumber: CardNumber | undefined): Promise<void> {
-    this.early?.push(cardNumber);
-    this.emit({ ...this.state, tally: addToTally(this.state.tally, cardNumber) });
+  add(card: CountedCard | undefined): Promise<void> {
+    this.early?.push(card);
+    this.emit({ ...this.state, tally: addToTally(this.state.tally, card) });
     return this.early ? Promise.resolve() : this.save();
   }
 
