@@ -55,6 +55,9 @@
   @if (readingState(); as reading) {
     <p class="number" aria-live="assertive">
       {{ reading.cardNumber ?? (scan.cardPresent ? 'Lecture…' : '—') }}
+      @if (reading.cardNumber) {
+        <span class="language">{{ languageLabel(reading.language) }}</span>
+      }
     </p>
     @if (currentCard(); as card) {
       <p class="details">
@@ -116,6 +119,7 @@
     <thead>
       <tr>
         <th scope="col">Numéro</th>
+        <th scope="col">Langue</th>
         <th scope="col">Rareté</th>
         <th scope="col">Couleur</th>
         <th scope="col">Quantité</th>
@@ -125,6 +129,7 @@
       @for (line of lines(); track line.cardNumber) {
         <tr>
           <td>{{ line.cardNumber }}</td>
+          <td>{{ languageLabel(line.language) }}</td>
           <td>{{ line.details?.outOfSet ? 'Hors set' : line.details?.rarity }}</td>
           <td>{{ line.details?.color }}</td>
           <td>{{ line.quantity }}</td>
@@ -132,7 +137,7 @@
       }
       @if (tally().unreadable) {
         <tr>
-          <td colspan="3">Illisibles</td>
+          <td colspan="4">Illisibles</td>
           <td>{{ tally().unreadable }}</td>
         </tr>
       }
