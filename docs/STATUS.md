@@ -8,10 +8,7 @@ Dernière mise à jour : 2026-11-28
 - Vérifié en local : format, lint, 63 tests (images fabriquées), build.
 
 ## En cours
-Langue fusionnée (PR #11). `feat/export` (ADR 007 précisé, 137 tests), à pousser et relire : export CSV et JSON par le menu de partage d'Android.
-- [x] sur le téléphone : boutons visibles, menu de partage ouvert puis fermé sans erreur ; fichier écrit avec BOM, CRLF, `;`, tri attendu ; somme des quantités = 12 cartes comptées
-- [x] fichier partagé puis ouvert dans un tableur : validé
-- [x] export JSON : validé
+Export fusionné (PR #12) : la v0 est utilisable de bout en bout. `chore/audit-fix` : `cross-spawn` mis à jour (7.1.2), alerte `tar` acceptée et documentée, à pousser et relire.
 
 Limite du comptage (ADR 017) : sans vider le cadre, un doublon à la suite et un dos ne sont pas comptés. Non vérifié : total sur une série d'une trentaine de cartes.
 
@@ -21,9 +18,8 @@ Anomalie ouverte : une fois, une sortie détectée après environ 15 secondes. P
 Rien.
 
 ## Prochaine étape
-1. Catalogue de tous les sets (script généralisé, ADR amendant 004, 005, 007) : `set_id`, couleur et rareté pour les cartes hors OP18. Pages de produits = surtout réimpressions : partir des sets d'origine. Environ 60 pages, un million d'octets d'APK.
+1. Catalogue de tous les sets (script généralisé, ADR amendant 004, 005, 007) : `set_id`, couleur et rareté pour les cartes hors OP18. Pages de produits = surtout réimpressions : partir des sets d'origine. Ajouter la progression du set (cartes différentes possédées sur le total du set, en pourcentage).
 2. Mode pile : nouvelle carte au mouvement (immobile, mouvement, immobile), même numéro ou dos compris. Demandera un ADR.
-3. Mise à jour des dépendances d'outillage signalées par `npm audit` (`tar` et `cross-spawn`, via `@capacitor/cli` et `eslint`) : n'entrent pas dans l'APK.
 
 ## À vérifier
 - Lecture du numéro des cartes françaises : 10 / 15 sur une lecture (chiffre voisin collé, numéro non lu).
