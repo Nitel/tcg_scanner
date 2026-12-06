@@ -1,6 +1,6 @@
 # ADR 004 : catalogue JSON statique généré depuis la source officielle
 
-- Statut : Accepté
+- Statut : Accepté (amendé par ADR 019)
 - Date : 2026-11-27
 
 ## Contexte
@@ -10,7 +10,7 @@ L'app doit valider un numéro et connaître couleur et rareté, hors ligne.
 Un script (`tools/catalog`) génère `catalog.op18.json` sur le poste du développeur ; le fichier est embarqué dans l'app mais **jamais versionné** (dépôt public). La CI et les tests utilisent un catalogue fictif.
 - Source : liste officielle, `en.onepiece-cardgame.com/cardlist/?series=569118` (HTML ; aucune API officielle documentée trouvée). Contrôle croisé avec `fr.onepiece-cardgame.com/cardlist/?series=622118`.
 - Une entrée par numéro. Une variante a un identifiant suffixé `_p1`, `_p2`, `_p3`.
-- Champs : `card_number`, `set_id` (`OP18`, le produit qui contient la carte), `colors`, `rarity`. Ni image, ni texte d'effet, ni nom.
+- Champs : `card_number`, `set_id`, `colors`, `rarity`. Ni image, ni texte d'effet, ni nom. Depuis l'ADR 019, `set_id` est le set d'origine du numéro, le catalogue couvre tous les sets et un champ `products` s'ajoute.
 - Numéro sans entrée de base dans la liste OP-18 : rareté lue dans la liste de son set d'origine.
 
 Relevé du 2026-12-01 : la liste française n'a pas les variantes `OP18-049_p1` et `OP17-040_p2` ; numéros, raretés et couleurs de base identiques.

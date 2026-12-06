@@ -24,7 +24,7 @@ npm test       # tests unitaires
 npm run lint
 npm run format
 npm run build
-npm run catalog:generate   # catalogue local, à faire avant android:sync (voir tools/catalog)
+npm run catalog:generate   # catalogue local de tous les sets, avant android:sync (voir tools/catalog)
 ```
 
 ## Lancer sur un téléphone Android (débogage USB)
