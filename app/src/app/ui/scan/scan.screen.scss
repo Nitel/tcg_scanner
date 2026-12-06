@@ -1,18 +1,289 @@
-// Écran provisoire : il sera remplacé par la nouvelle mise en page du scan.
+// L'écran de scan ne défile jamais : la caméra prend la place qui reste.
 :host {
   display: block;
-  padding: var(--space-4);
+  height: 100%;
+  container-type: size;
 }
 
-h1 {
-  margin-bottom: var(--space-3);
-  font-size: 1.75rem;
+.scan {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  gap: var(--space-3);
+  height: 100%;
+  padding: var(--space-4) var(--space-4) var(--space-3);
+}
+
+// En portrait, les infos passent au-dessus de la caméra (voir l'ordre ci-dessous).
+.side {
+  display: contents;
+}
+
+.camera {
+  position: relative;
+  display: grid;
+  grid-row: 2;
+  place-items: center;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: var(--radius-l);
+  background: radial-gradient(120% 90% at 30% 20%, #3a342f, #2b2724);
+  container-type: size;
+  --corner: rgb(255 255 255 / 85%);
+
+  &[data-zone='warn'] {
+    --corner: var(--warn);
+  }
+
+  &[data-zone='good'] {
+    --corner: var(--good);
+  }
+
+  &[data-zone='bad'] {
+    --corner: var(--bad);
+  }
+}
+
+// Au format exact de l'image de la caméra, centré dans la place disponible.
+.frame {
+  position: relative;
+  width: min(100cqw, calc(100cqh * var(--ratio, 0.5625)));
+  aspect-ratio: var(--ratio, 0.5625);
+}
+
+.video {
+  width: 100%;
+  height: 100%;
+}
+
+.zone {
+  position: absolute;
+  pointer-events: none;
+
+  i {
+    position: absolute;
+    width: 26px;
+    height: 26px;
+    border: 0 solid var(--corner);
+    transition: border-color 0.25s;
+  }
+
+  i:nth-child(1) {
+    top: 0;
+    left: 0;
+    border-width: 4px 0 0 4px;
+    border-top-left-radius: 12px;
+  }
+
+  i:nth-child(2) {
+    top: 0;
+    right: 0;
+    border-width: 4px 4px 0 0;
+    border-top-right-radius: 12px;
+  }
+
+  i:nth-child(3) {
+    bottom: 0;
+    left: 0;
+    border-width: 0 0 4px 4px;
+    border-bottom-left-radius: 12px;
+  }
+
+  i:nth-child(4) {
+    right: 0;
+    bottom: 0;
+    border-width: 0 4px 4px 0;
+    border-bottom-right-radius: 12px;
+  }
+}
+
+.cover {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  gap: var(--space-1);
+  place-content: center;
+  padding: var(--space-5);
+  background: rgb(10 10 12 / 62%);
+  color: #fff;
+  text-align: center;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+
+  b {
+    font-size: 1.0625rem;
+  }
+
+  span {
+    font-size: 0.875rem;
+    opacity: 0.85;
+  }
+}
+
+.readout {
+  position: relative;
+  grid-row: 1;
+  padding: 14px var(--space-4) var(--space-3);
+  text-align: center;
+  container-type: inline-size;
+}
+
+.diag {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  // Rond : la hauteur minimale d'un bouton (48 px) la rendrait plus haute que large.
+  width: 40px;
+  height: 40px;
+  min-height: 0;
+
+  svg {
+    display: block;
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.bignum {
+  margin-top: var(--space-2);
+  font-size: clamp(1.7rem, 12.5cqi, 3.2rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  white-space: nowrap;
+
+  &.dim {
+    opacity: 0.4;
+  }
+}
+
+.lang {
+  margin-left: 6px;
+  font-size: 0.4em;
+  vertical-align: 0.55em;
+}
+
+.meta {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 28px;
+  margin-top: var(--space-2);
+  overflow: hidden;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--fg) 8%, transparent);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.banner {
+  display: flex;
+  grid-row: 3;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: 10px 14px;
+  border-radius: var(--radius-l);
+  background: color-mix(in srgb, var(--tone) 13%, var(--surface));
+}
+
+.icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--tone);
+  color: #fff;
+
+  svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.what {
+  display: grid;
+  min-width: 0;
+
+  b {
+    font-size: 0.9375rem;
+  }
+
+  span {
+    color: var(--muted);
+    font-size: 0.8125rem;
+    line-height: 1.25;
+  }
+}
+
+.count {
+  flex: none;
+  margin-left: auto;
+  text-align: right;
+
+  b {
+    display: block;
+    font-size: 1.375rem;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  span {
+    color: var(--muted);
+    font-size: 0.75rem;
+  }
 }
 
 .actions {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-row: 4;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-3);
+
+  .btn {
+    min-height: var(--touch);
+    padding-block: 10px;
+  }
+
+  .start {
+    grid-column: 1 / -1;
+  }
+}
+
+// Feuille de diagnostic.
+.diag-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: var(--space-2);
+  margin: 0;
+
+  div {
+    display: flex;
+    flex-direction: column-reverse;
+    padding: 10px var(--space-3);
+    border-radius: var(--radius-s);
+    background: var(--surface-2);
+  }
+
+  dd {
+    margin: 0;
+    font-size: 1.0625rem;
+    font-weight: 600;
+  }
+
+  dt {
+    color: var(--muted);
+    font-size: 0.75rem;
+  }
 }
 
 .capture {
@@ -22,53 +293,63 @@ h1 {
   min-height: var(--touch);
 }
 
-.status {
-  font-size: 1.25rem;
-  font-weight: 700;
-}
-
-.number {
-  font-size: 2.5rem;
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  font-variant-numeric: tabular-nums;
-}
-
-.language {
-  margin-left: var(--space-2);
-  font-size: 1.25rem;
-}
-
-.details {
-  font-size: 1.5rem;
-}
-
-.diagnostics {
+.note {
+  margin: 0;
   color: var(--muted);
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
 }
 
-// Shrinks to the video size, so that the zone overlay lines up with it.
-.viewport {
-  position: relative;
-  width: fit-content;
-  max-width: 100%;
-  margin: 0 auto;
-}
-
-// Double outline: visible on light and dark backgrounds.
-.zone {
-  position: absolute;
-  box-sizing: border-box;
-  border: 3px dashed #ffb300;
-  outline: 2px solid #000;
-  pointer-events: none;
-
-  &.calibrated {
-    border-color: #fff;
+@container (min-width: 520px) {
+  // Écran large mais en hauteur (tablette en portrait) : une colonne centrée et plus généreuse.
+  .scan {
+    max-width: 640px;
+    margin-inline: auto;
+    padding-block: var(--space-5) var(--space-4);
   }
 
-  &.present {
-    border: 6px solid #00c853;
+  .bignum {
+    font-size: clamp(1.7rem, 12.5cqi, 4rem);
+  }
+}
+
+// Plus large que haut (paysage) : caméra à gauche, informations centrées à droite.
+@container (min-width: 520px) and (min-aspect-ratio: 13/10) {
+  .scan {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    max-width: none;
+    margin-inline: 0;
+    padding: var(--space-4) var(--space-5);
+    gap: var(--space-4);
+  }
+
+  .camera {
+    grid-row: 1;
+    grid-column: 1;
+  }
+
+  .readout,
+  .banner,
+  .actions {
+    grid-row: auto;
+  }
+
+  .side {
+    display: flex;
+    flex-direction: column;
+    grid-column: 2;
+    gap: var(--space-3);
+    justify-content: center;
+    min-width: 0;
+  }
+
+  .actions {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zone i {
+    transition: none;
   }
 }

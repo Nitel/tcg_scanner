@@ -49,17 +49,36 @@
   background: var(--surface);
 }
 
-// Pastille d'état : la couleur est portée par `data-tone` (accent, good, warn, bad).
-.pill {
+// Teinte d'état, partagée par les pastilles et les bandeaux : `data-tone` vaut accent, good, warn ou bad.
+[data-tone='accent'] {
   --tone: var(--accent);
   --tone-ink: var(--accent-ink);
+}
+
+[data-tone='good'] {
+  --tone: var(--good);
+  --tone-ink: var(--good-ink);
+}
+
+[data-tone='warn'] {
+  --tone: var(--warn);
+  --tone-ink: var(--warn-ink);
+}
+
+[data-tone='bad'] {
+  --tone: var(--bad);
+  --tone-ink: var(--bad-ink);
+}
+
+// Pastille d'état.
+.pill {
   display: inline-flex;
   align-items: center;
   gap: 7px;
   padding: 4px 12px 4px 10px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--tone) 15%, transparent);
-  color: var(--tone-ink);
+  background: color-mix(in srgb, var(--tone, var(--accent)) 15%, transparent);
+  color: var(--tone-ink, var(--accent-ink));
   font-size: 0.8125rem;
   font-weight: 600;
 
@@ -68,22 +87,7 @@
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: var(--tone);
-  }
-
-  &[data-tone='good'] {
-    --tone: var(--good);
-    --tone-ink: var(--good-ink);
-  }
-
-  &[data-tone='warn'] {
-    --tone: var(--warn);
-    --tone-ink: var(--warn-ink);
-  }
-
-  &[data-tone='bad'] {
-    --tone: var(--bad);
-    --tone-ink: var(--bad-ink);
+    background: var(--tone, var(--accent));
   }
 }
 

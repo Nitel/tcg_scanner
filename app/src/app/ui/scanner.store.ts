@@ -31,6 +31,8 @@ import { OCR_PORT } from './ocr.token';
 import { PHOTO_STORE_PORT } from './photo-store.token';
 import { SESSION_STORAGE_PORT } from './session-storage.token';
 
+const UNREADABLE_FLASH_MS = 3000;
+
 /**
  * State shared by every screen: the camera, the reading, the tally, the catalog and the export.
  * It only wires application classes to signals; the rules live in `domain` and `application`.
@@ -47,6 +49,9 @@ export class ScannerStore {
   readonly captureState = signal<EvalCaptureState>(INITIAL_CAPTURE_STATE);
   readonly sessionState = signal<TallySessionState>(INITIAL_SESSION_STATE);
   readonly exportFailed = signal(false);
+  /** A card has just left without being read: shown for a few seconds. */
+  readonly unreadableFlash = signal(false);
+  private flashTimer: ReturnType<typeof setTimeout> | undefined;
   private readonly journalEntries = signal<readonly JournalEntry[]>([]);
   /** `null` while loading, `undefined` when there is none. */
   private readonly catalog = signal<Catalog | null | undefined>(null);
@@ -71,6 +76,7 @@ export class ScannerStore {
     (card, attempts) => {
       void this.session.add(card);
       this.journal.recordCard(card, attempts);
+      if (!card) this.flashUnreadable();
     },
   );
   private readonly scan = new CardScan(this.detector, (state) => {
@@ -145,6 +151,12 @@ export class ScannerStore {
     void inject(CATALOG_PORT)
       .load()
       .then((catalog) => this.catalog.set(catalog));
+  }
+
+  private flashUnreadable(): void {
+    clearTimeout(this.flashTimer);
+    this.unreadableFlash.set(true);
+    this.flashTimer = setTimeout(() => this.unreadableFlash.set(false), UNREADABLE_FLASH_MS);
   }
 
   startCamera(host: HTMLElement): void {

@@ -75,7 +75,8 @@ export class WebCameraAdapter implements CameraPort {
     const video = document.createElement('video');
     video.muted = true;
     video.playsInline = true;
-    video.style.cssText = 'display:block;max-width:100%;max-height:60vh';
+    // The screen decides the size of the preview: the video fills its box.
+    video.style.cssText = 'display:block;width:100%;height:100%;object-fit:cover';
     video.srcObject = stream;
     previewHost.replaceChildren(video);
     this.stream = stream;
