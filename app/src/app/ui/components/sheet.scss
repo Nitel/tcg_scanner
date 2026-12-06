@@ -1,0 +1,69 @@
+dialog {
+  position: fixed;
+  inset: auto 0 0;
+  display: none;
+  flex-direction: column;
+  width: min(520px, 100%);
+  max-width: 100%;
+  max-height: 78dvh;
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+  border-radius: 22px 22px 0 0;
+  background: var(--surface);
+  color: var(--fg);
+  box-shadow: 0 -8px 30px rgb(0 0 0 / 25%);
+
+  &[open] {
+    display: flex;
+    animation: rise 0.28s ease-out;
+  }
+
+  &::backdrop {
+    background: rgb(0 0 0 / 40%);
+  }
+}
+
+.head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-3) var(--space-1) var(--space-5);
+  font-size: 1.0625rem;
+}
+
+.body {
+  display: grid;
+  gap: var(--space-3);
+  align-content: start;
+  padding: var(--space-1) var(--space-5) var(--space-5);
+  overflow-y: auto;
+}
+
+svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+// Écran large : la feuille flotte au centre du bas, entièrement arrondie.
+@media (min-width: 640px) {
+  dialog {
+    inset: auto 0 16px;
+    border-radius: 22px;
+  }
+}

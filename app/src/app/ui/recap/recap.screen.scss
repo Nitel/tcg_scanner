@@ -1,64 +1,222 @@
-// Écran provisoire : il sera remplacé par la liste fixe et la feuille du bas.
+// Seule la liste défile (verticalement) : l'en-tête et le pied restent fixes.
 :host {
-  display: block;
-  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+header {
+  display: grid;
+  flex: none;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-4) var(--space-2);
 }
 
 h1 {
-  margin-bottom: var(--space-3);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
   font-size: 1.75rem;
-}
 
-h2 {
-  font-size: 1.125rem;
-}
-
-// Le tableau défile sur le côté plutôt que d'être coupé.
-.table-scroll {
-  margin: var(--space-4) 0;
-  overflow-x: auto;
-}
-
-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-variant-numeric: tabular-nums;
-}
-
-th,
-td {
-  padding: var(--space-1) var(--space-2);
-  border-bottom: 1px solid var(--line);
-  text-align: left;
-}
-
-th {
-  color: var(--muted);
-  font-size: 0.8125rem;
-  font-weight: 600;
-}
-
-.correct {
-  white-space: nowrap;
-
-  button {
-    min-width: 2.75rem;
-    min-height: 2.75rem;
-    margin-right: var(--space-1);
-    border: 0;
-    border-radius: var(--radius-s);
-    background: var(--surface);
-    color: var(--accent-ink);
-    font-size: 1.25rem;
+  small {
+    color: var(--muted);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    letter-spacing: 0;
   }
 }
 
-summary {
-  min-height: 2.5rem;
-  padding: var(--space-2) 0;
+.list {
+  flex: 1 1 0;
+  min-height: 0;
+  padding: 0 var(--space-4) var(--space-5);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
-.journal {
-  margin: var(--space-4) 0;
-  font-size: 0.875rem;
+footer {
+  display: grid;
+  flex: none;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+}
+
+h2 {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: 0;
+  padding: var(--space-4) var(--space-1) 6px;
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.group {
+  overflow: hidden;
+  border-radius: var(--radius-l);
+  background: var(--surface);
+}
+
+.empty {
+  margin-top: var(--space-3);
+  color: var(--muted);
+}
+
+.note {
+  margin: var(--space-3) var(--space-1) 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 60px;
+  padding: 6px var(--space-3) 6px var(--space-4);
+
+  & + & {
+    border-top: 1px solid var(--line);
+  }
+}
+
+.what {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.num {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.sub {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.stepper {
+  display: flex;
+  flex: none;
+  align-items: center;
+  border-radius: var(--radius-s);
+  background: var(--surface-2);
+
+  button {
+    width: var(--touch);
+    height: var(--touch);
+    border: 0;
+    border-radius: var(--radius-s);
+    background: transparent;
+    color: var(--accent-ink);
+    font-size: 1.25rem;
+  }
+
+  output {
+    min-width: 28px;
+    text-align: center;
+    font-weight: 600;
+  }
+}
+
+.set {
+  display: grid;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 64px;
+  padding: var(--space-3) var(--space-4);
+  border: 0;
+  background: transparent;
+  text-align: left;
+}
+
+.sets li + li {
+  border-top: 1px solid var(--line);
+}
+
+.set-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+
+  b {
+    font-size: 1.0625rem;
+    letter-spacing: -0.01em;
+  }
+
+  span {
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+}
+
+.bar {
+  display: block;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--fg) 10%, transparent);
+
+  i {
+    display: block;
+    height: 100%;
+    min-width: 4px;
+    border-radius: inherit;
+    background: var(--accent);
+  }
+}
+
+// Contenu de la feuille du bas.
+.two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--fg) 8%, transparent);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.log {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: var(--space-5);
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
 }

@@ -96,3 +96,39 @@
   font-weight: 700;
   letter-spacing: 0.04em;
 }
+
+// Sélecteur à deux ou trois choix (un seul actif, `aria-pressed`).
+.seg {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--radius-s);
+  background: color-mix(in srgb, var(--fg) 8%, transparent);
+
+  button {
+    flex: 1;
+    min-height: 36px;
+    padding: 7px 6px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    font-size: 0.8125rem;
+    font-weight: 500;
+
+    &[aria-pressed='true'] {
+      background: var(--surface);
+      box-shadow: 0 1px 3px rgb(0 0 0 / 18%);
+      font-weight: 600;
+    }
+  }
+}
+
+// Pastille de couleur d'une carte.
+.dot {
+  display: inline-block;
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--dot);
+}

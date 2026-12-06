@@ -1,73 +1,98 @@
-<h1>Récap</h1>
+<header>
+  <h1>
+    Récap <small class="tabular">{{ store.total() }} cartes</small>
+  </h1>
+  <div class="seg" role="group" aria-label="Affichage du récap">
+    <button type="button" [attr.aria-pressed]="view() === 'cards'" (click)="view.set('cards')">
+      Cartes
+    </button>
+    <button type="button" [attr.aria-pressed]="view() === 'sets'" (click)="view.set('sets')">
+      Sets
+    </button>
+  </div>
+  @if (store.catalogMissing()) {
+    <p class="note">Catalogue absent ou illisible : sets, raretés et couleurs non affichés.</p>
+  }
+  @if (store.sessionState().problem === 'load-failed') {
+    <p role="alert">
+      Le total enregistré est illisible. Rien ne sera sauvegardé avant une remise à zéro.
+    </p>
+  }
+  @if (store.sessionState().problem === 'save-failed') {
+    <p role="alert">La sauvegarde a échoué : le total sera perdu si l’app se ferme.</p>
+  }
+</header>
 
-<p>Comptées : {{ store.total() }} · dont illisibles : {{ store.tally().unreadable }}</p>
-@if (store.catalogMissing()) {
-  <p>Catalogue absent ou illisible : raretés et couleurs non affichées.</p>
-}
-@if (store.sessionState().problem === 'load-failed') {
-  <p role="alert">
-    Le total enregistré est illisible. Rien ne sera sauvegardé avant une remise à zéro.
-  </p>
-}
-@if (store.sessionState().problem === 'save-failed') {
-  <p role="alert">La sauvegarde a échoué : le total sera perdu si l’app se ferme.</p>
-}
-
-@if (store.total() === 0) {
-  <p>Aucune carte comptée pour l’instant.</p>
-} @else {
-  <div class="table-scroll">
-    <table>
-      <caption>
-        Cartes comptées
-      </caption>
-      <thead>
-        <tr>
-          <th scope="col">Numéro</th>
-          <th scope="col">Langue</th>
-          <th scope="col">Set</th>
-          <th scope="col">Rareté</th>
-          <th scope="col">Couleur</th>
-          <th scope="col">Quantité</th>
-          <th scope="col">Corriger</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (line of store.lines(); track line.cardNumber + line.language) {
-          <tr>
-            <td>{{ line.cardNumber }}</td>
-            <td>{{ languageLabel(line.language) }}</td>
-            <td>{{ line.details?.setId }}</td>
-            <td>{{ line.details?.outOfSet ? 'Inconnue' : line.details?.rarity }}</td>
-            <td>{{ line.details?.color }}</td>
-            <td>{{ line.quantity }}</td>
-            <td class="correct">
-              <button
-                type="button"
-                (click)="store.correct(line.cardNumber, line.language, -1)"
-                [attr.aria-label]="
-                  'Retirer un exemplaire de ' + line.cardNumber + ' ' + languageLabel(line.language)
-                "
-              >
-                −
-              </button>
-              <button
-                type="button"
-                (click)="store.correct(line.cardNumber, line.language, 1)"
-                [attr.aria-label]="
-                  'Ajouter un exemplaire de ' + line.cardNumber + ' ' + languageLabel(line.language)
-                "
-              >
-                +
-              </button>
-            </td>
-          </tr>
-        }
-        @if (store.tally().unreadable) {
-          <tr>
-            <td colspan="5">Illisibles</td>
-            <td>{{ store.tally().unreadable }}</td>
-            <td class="correct">
+<div class="list" tabindex="0">
+  @if (view() === 'cards') {
+    @if (store.total() === 0) {
+      <p class="empty card">Aucune carte comptée pour l’instant.</p>
+    }
+    @for (group of groups(); track group.set) {
+      <section [attr.aria-label]="group.set">
+        <h2>{{ group.set }}</h2>
+        <ul class="group">
+          @for (line of group.lines; track line.cardNumber + line.language) {
+            <li class="row">
+              <div class="what">
+                <span class="num">
+                  {{ line.cardNumber }}
+                  <span class="badge">{{ languageLabel(line.language) }}</span>
+                </span>
+                <span class="sub">
+                  @if (line.details?.outOfSet) {
+                    Inconnue du catalogue
+                  } @else if (line.details) {
+                    {{ line.details.rarity }} ·
+                    @for (color of line.details.colors; track color) {
+                      <span class="dot" [style.--dot]="dotColor(color)"></span>
+                    }
+                    {{ line.details.color }}
+                  }
+                </span>
+              </div>
+              <div class="stepper">
+                <button
+                  type="button"
+                  (click)="removeOne(line.cardNumber, line.language, line.quantity)"
+                  [attr.aria-label]="
+                    'Retirer un exemplaire de ' +
+                    line.cardNumber +
+                    ' ' +
+                    languageLabel(line.language)
+                  "
+                >
+                  −
+                </button>
+                <output class="tabular">{{ line.quantity }}</output>
+                <button
+                  type="button"
+                  (click)="store.correct(line.cardNumber, line.language, 1)"
+                  [attr.aria-label]="
+                    'Ajouter un exemplaire de ' +
+                    line.cardNumber +
+                    ' ' +
+                    languageLabel(line.language)
+                  "
+                >
+                  +
+                </button>
+              </div>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+    @if (store.tally().unreadable > 0) {
+      <section aria-label="Illisibles">
+        <h2>Illisibles</h2>
+        <ul class="group">
+          <li class="row">
+            <div class="what">
+              <span class="num">Cartes sans numéro lu</span>
+              <span class="sub">À retrouver dans le paquet</span>
+            </div>
+            <div class="stepper">
               <button
                 type="button"
                 (click)="store.correctUnreadable(-1)"
@@ -75,6 +100,7 @@
               >
                 −
               </button>
+              <output class="tabular">{{ store.tally().unreadable }}</output>
               <button
                 type="button"
                 (click)="store.correctUnreadable(1)"
@@ -82,48 +108,120 @@
               >
                 +
               </button>
-            </td>
-          </tr>
-        }
-      </tbody>
-    </table>
-  </div>
-}
-
-@if (store.progress().length > 0) {
-  <section aria-labelledby="progress-title">
-    <h2 id="progress-title">Progression par set</h2>
-    @for (set of store.progress(); track set.setId) {
-      <details>
-        <summary>
-          {{ set.setId }} : {{ set.owned }} / {{ set.total }} ({{ percentOwned(set) }} %)
-          @if (isGrowing(set.setId)) {
-            · total approximatif
-          }
-        </summary>
-        <p>
-          @if (set.missing.length === 0) {
-            Set complet.
-          } @else {
-            Manquantes : {{ set.missing.join(', ') }}
-          }
-        </p>
-      </details>
+            </div>
+          </li>
+        </ul>
+      </section>
     }
-  </section>
+  } @else {
+    @if (store.progress().length === 0) {
+      <p class="empty card">
+        @if (store.catalogMissing()) {
+          Sans catalogue, la progression des sets n’est pas disponible.
+        } @else {
+          Aucune carte comptée pour l’instant.
+        }
+      </p>
+    } @else {
+      <ul class="group sets">
+        @for (set of store.progress(); track set.setId) {
+          <li>
+            <button type="button" class="set" (click)="sheet.set({ kind: 'missing', set })">
+              <span class="set-head">
+                <b>{{ set.setId }}</b>
+                <span class="tabular">
+                  {{ set.owned }} / {{ set.total }} · {{ percentOwned(set) }} %
+                  @if (isGrowing(set.setId)) {
+                    · approximatif
+                  }
+                </span>
+              </span>
+              <span
+                class="bar"
+                role="progressbar"
+                [attr.aria-valuenow]="percentOwned(set)"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                [attr.aria-label]="'Progression ' + set.setId"
+              >
+                <i [style.width.%]="percentOwned(set)"></i>
+              </span>
+            </button>
+          </li>
+        }
+      </ul>
+      <p class="note">
+        Touchez un set pour voir les numéros manquants. Une carte compte une fois, quelle que soit
+        sa langue.
+      </p>
+    }
+  }
+</div>
+
+@if (view() === 'cards') {
+  <footer>
+    <button type="button" class="btn btn--secondary" (click)="sheet.set({ kind: 'journal' })">
+      Journal
+    </button>
+    <button
+      type="button"
+      class="btn btn--danger"
+      [disabled]="store.total() === 0 && store.sessionState().problem !== 'load-failed'"
+      (click)="sheet.set({ kind: 'reset' })"
+    >
+      Remettre à zéro
+    </button>
+  </footer>
 }
 
-@if (store.journalLines().length > 0) {
-  <details class="journal">
-    <summary>Journal des dernières cartes comptées</summary>
-    <ol>
-      @for (line of store.journalLines(); track $index) {
-        <li>{{ line }}</li>
+<app-sheet [open]="sheet() !== undefined" [title]="sheetTitle()" (closed)="sheet.set(undefined)">
+  @switch (sheet()?.kind) {
+    @case ('journal') {
+      @if (store.journalLines().length === 0) {
+        <p class="note">Rien pour l’instant.</p>
+      } @else {
+        <ol class="log">
+          @for (line of store.journalLines(); track $index) {
+            <li>{{ line }}</li>
+          }
+        </ol>
       }
-    </ol>
-  </details>
-}
-
-@if (store.total() > 0 || store.sessionState().problem === 'load-failed') {
-  <button type="button" class="btn btn--danger" (click)="reset()">Remettre à zéro</button>
-}
+    }
+    @case ('reset') {
+      <p class="note">Cette action ne peut pas être annulée.</p>
+      <div class="two">
+        <button type="button" class="btn btn--secondary" (click)="sheet.set(undefined)">
+          Annuler
+        </button>
+        <button type="button" class="btn btn--danger" (click)="confirmReset()">Effacer</button>
+      </div>
+    }
+    @case ('remove') {
+      <p class="note">
+        C’est le dernier exemplaire : la ligne disparaît du total, et une carte non scannée ne peut
+        pas être ajoutée à la main.
+      </p>
+      <div class="two">
+        <button type="button" class="btn btn--secondary" (click)="sheet.set(undefined)">
+          Annuler
+        </button>
+        <button type="button" class="btn btn--danger" (click)="confirmRemoval()">Retirer</button>
+      </div>
+    }
+    @case ('missing') {
+      @let missing = sheet()?.kind === 'missing' ? $any(sheet()).set : undefined;
+      @if (missing) {
+        <p class="note">{{ missing.owned }} cartes différentes sur {{ missing.total }}.</p>
+        @if (missing.missing.length === 0) {
+          <b>Set complet.</b>
+        } @else {
+          <ul class="chips">
+            @for (number of missing.missing; track number) {
+              <li class="chip tabular">{{ number }}</li>
+            }
+          </ul>
+        }
+      }
+    }
+  }
+</app-sheet>
