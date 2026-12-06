@@ -9,6 +9,8 @@
   --fg: #1c1c1e;
   --muted: #5f5f66;
   --line: rgb(60 60 67 / 16%);
+  // Fond translucide de la barre d'onglets.
+  --bar: rgb(255 255 255 / 78%);
 
   --accent: #007aff;
   --accent-ink: #0062cc;
@@ -51,6 +53,7 @@
     --fg: #f5f5f7;
     --muted: #a1a1a8;
     --line: rgb(120 120 128 / 36%);
+    --bar: rgb(28 28 30 / 78%);
 
     --accent: #0a84ff;
     --accent-ink: #4da3ff;

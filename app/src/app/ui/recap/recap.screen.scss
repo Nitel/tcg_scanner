@@ -1,0 +1,64 @@
+// Écran provisoire : il sera remplacé par la liste fixe et la feuille du bas.
+:host {
+  display: block;
+  padding: var(--space-4);
+}
+
+h1 {
+  margin-bottom: var(--space-3);
+  font-size: 1.75rem;
+}
+
+h2 {
+  font-size: 1.125rem;
+}
+
+// Le tableau défile sur le côté plutôt que d'être coupé.
+.table-scroll {
+  margin: var(--space-4) 0;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+  padding: var(--space-1) var(--space-2);
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+th {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.correct {
+  white-space: nowrap;
+
+  button {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    margin-right: var(--space-1);
+    border: 0;
+    border-radius: var(--radius-s);
+    background: var(--surface);
+    color: var(--accent-ink);
+    font-size: 1.25rem;
+  }
+}
+
+summary {
+  min-height: 2.5rem;
+  padding: var(--space-2) 0;
+}
+
+.journal {
+  margin: var(--space-4) 0;
+  font-size: 0.875rem;
+}
