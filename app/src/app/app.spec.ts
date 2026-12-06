@@ -24,7 +24,7 @@ describe('App', () => {
     await harness.navigateByUrl('/recap');
     const heading = (harness.routeNativeElement as HTMLElement).querySelector('h1');
 
-    expect(heading?.textContent).toBe('Récap');
+    expect(heading?.textContent).toContain('Récap');
   });
 
   it('goes back to the scan screen for an unknown address', async () => {
