@@ -12,16 +12,18 @@ const COLOR_NAMES: Record<CardColor, string> = {
 };
 
 export interface CardDetails {
+  readonly setId: string;
   readonly rarity: string;
   readonly color: string;
-  /** Not in the catalog of the scanned set. */
+  /** Not in the catalog: unknown to the official lists. */
   readonly outOfSet: boolean;
 }
 
 export function cardDetails(catalog: Catalog, cardNumber: CardNumber): CardDetails {
   const card = catalog.get(cardNumber);
-  if (!card) return { rarity: '', color: '', outOfSet: true };
+  if (!card) return { setId: '', rarity: '', color: '', outOfSet: true };
   return {
+    setId: card.setId,
     rarity: card.rarity,
     color: card.colors.map((color) => COLOR_NAMES[color]).join('/'),
     outOfSet: false,

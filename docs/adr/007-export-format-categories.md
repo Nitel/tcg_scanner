@@ -1,6 +1,6 @@
 # ADR 007 : format d'export et catégories de sortie
 
-- Statut : Accepté (amendé par ADR 015 et 018)
+- Statut : Accepté (amendé par ADR 015, 018 et 019)
 - Date : 2026-11-27
 
 ## Contexte
@@ -31,4 +31,4 @@ Foil : une étoile au-dessus du numéro (variante, ADR 005). Sa détection n'est
 - JSON : mêmes lignes, valeurs inconnues à `null`, couleurs en liste.
 - Fichier écrit dans le cache de l'app, puis partagé par le menu d'Android (`@capacitor/share`) : le fichier ne va que vers l'application choisie.
 - Sans catalogue, l'export est désactivé : il ne saurait pas distinguer `op18` de `other_set`.
-- Prévu ensuite : un catalogue de tous les sets remplirait `set_id`, `color` et `rarity` des lignes `other_set` (ADR à venir).
+- ADR 019 : `set_id` est le set d'origine ; `other_set` porte set, couleur et rareté quand le catalogue connaît la carte ; le JSON contient aussi `progress`.

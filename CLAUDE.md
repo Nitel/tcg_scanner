@@ -15,7 +15,7 @@ Profil du développeur : Java/Angular, DevOps/full-stack.
 8. Répondre en français ; code et identifiants en anglais.
 
 ## Périmètre v0
-- Set OP18 uniquement. Cartes EN et FR, même numéro dans les deux langues.
+- Tri pour le set OP18 uniquement (le catalogue couvre tous les sets, ADR 019). Cartes EN et FR, même numéro dans les deux langues.
 - Android d'abord ; ne rien faire qui empêche iOS plus tard.
 - Catégories de sortie : `op18`, `alternative`, `unreadable`, `other_set`.
 - Hors ligne, sans backend, coût zéro.
@@ -50,7 +50,7 @@ Depuis la racine (`nvm use` d'abord) :
 | `npm run lint` | ESLint |
 | `npm run format` / `format:check` | Prettier |
 | `npm test` / `test:watch` | tests unitaires (Vitest via `ng test`, puis `node --test` pour `tools/`) |
-| `npm run catalog:generate` | génère le catalogue local (non versionné) |
+| `npm run catalog:generate` | génère le catalogue local de tous les sets (non versionné) |
 | `npm run build` | build web |
 | `npm run android:sync` | build puis `cap sync android` |
 | `npm run android:open` | ouvre Android Studio |

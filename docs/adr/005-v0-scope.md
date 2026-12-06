@@ -1,13 +1,13 @@
 # ADR 005 : périmètre v0
 
-- Statut : Accepté (amendé par ADR 015)
+- Statut : Accepté (amendé par ADR 015 et 019)
 - Date : 2026-11-27
 
 ## Contexte
 Livrer vite un tri de bulk utile.
 
 ## Décision
-- Set OP18 uniquement ; cartes EN et FR ; Android.
+- Tri pour le set OP18 uniquement ; cartes EN et FR ; Android. (ADR 019 : le catalogue, lui, couvre tous les sets.)
 - Une carte = un numéro. Les variantes ne sont pas distinguées entre elles.
 - Raretés de base : `SEC`, `SR`, `R`, `L`, `UC`, `C`, et `P` (promo). `SP CARD` et `TR` n'apparaissent que sur des variantes.
 - Une variante porte toujours une étoile au-dessus de son numéro (sortie : ADR 007).

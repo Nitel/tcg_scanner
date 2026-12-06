@@ -29,5 +29,6 @@ describe('exportTally', () => {
     expect(calls[0]![0]).toBe('tcg-scanner-20261204-090507.json');
     expect(calls[0]![2]).toBe('application/json');
     expect(JSON.parse(calls[0]![1]).rows).toHaveLength(1);
+    expect(JSON.parse(calls[0]![1]).progress).toEqual([]);
   });
 });

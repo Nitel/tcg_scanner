@@ -1,22 +1,23 @@
-// Generates app/public/catalog.op18.json from the official card list (ADR 004).
+// Generates app/public/catalog.all.json from the official card lists (ADR 004, ADR 019).
 // The result and the downloaded pages stay on this machine: both are ignored by git.
-// Usage: npm run catalog:generate [-- --refresh]
+// Usage: npm run catalog:generate [-- --refresh] [--check-fr]
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import {
-  buildCards,
-  differences,
-  numbersWithoutBase,
+  buildCatalog,
+  compareWithList,
+  listSeries,
   parseCardList,
-  seriesIdFor,
+  productCode,
+  type ProductList,
 } from './parse.ts';
 
-const SET_ID = 'OP18';
-const SOURCES = {
-  en: { host: 'en.onepiece-cardgame.com', series: '569118' },
-  fr: { host: 'fr.onepiece-cardgame.com', series: '622118' },
-};
+const HOST = 'en.onepiece-cardgame.com';
+/** Any series page carries the full list of series. */
+const FIRST_SERIES = '569118';
+/** Only used for the optional comparison with the French list of the OP-18 product. */
+const FRENCH = { host: 'fr.onepiece-cardgame.com', series: '622118', product: 'OP18' };
 const CACHE = new URL('cache/', import.meta.url);
-const OUTPUT = new URL('../../app/public/catalog.op18.json', import.meta.url);
+const OUTPUT = new URL('../../app/public/catalog.all.json', import.meta.url);
 const refresh = process.argv.includes('--refresh');
 
 async function page(host: string, series: string): Promise<string> {
@@ -33,30 +34,30 @@ async function page(host: string, series: string): Promise<string> {
   return text;
 }
 
-const enPage = await page(SOURCES.en.host, SOURCES.en.series);
-const enEntries = parseCardList(enPage);
-const frEntries = parseCardList(await page(SOURCES.fr.host, SOURCES.fr.series));
-
-const prefixes = new Set(
-  numbersWithoutBase([...enEntries, ...frEntries]).map((number) => number.split('-')[0]!),
-);
-const originEntries = [];
-for (const prefix of prefixes) {
-  const originPage = await page(SOURCES.en.host, seriesIdFor(enPage, prefix));
-  originEntries.push(...parseCardList(originPage));
+const series = listSeries(await page(HOST, FIRST_SERIES)).filter((s) => s.id);
+console.log(`${series.length} lists to read`);
+const lists: ProductList[] = [];
+for (const { id, label } of series) {
+  lists.push({ product: productCode(label), entries: parseCardList(await page(HOST, id)) });
 }
 
-const cards = buildCards(SET_ID, enEntries, originEntries);
-const gaps = differences(cards, buildCards(SET_ID, frEntries, originEntries));
-if (gaps.length > 0) {
-  throw new Error(`English and French lists disagree:\n${gaps.join('\n')}`);
+const { cards, problems } = buildCatalog(lists);
+if (process.argv.includes('--check-fr')) {
+  const entries = parseCardList(await page(FRENCH.host, FRENCH.series));
+  problems.push(...compareWithList(cards, entries).map((gap) => `French list: ${gap}`));
+}
+if (problems.length > 0) {
+  console.error(`${problems.length} problem(s), nothing written:\n${problems.join('\n')}`);
+  process.exit(1);
 }
 
-writeFileSync(OUTPUT, JSON.stringify({ setId: SET_ID, cards }));
-const byRarity = Object.groupBy(cards, (card) => card.rarity);
-console.log(`${cards.length} cards written to app/public/catalog.op18.json`);
+writeFileSync(OUTPUT, JSON.stringify({ cards }));
+const bySet = Object.groupBy(cards, (card) => card.setId);
 console.log(
-  Object.entries(byRarity)
+  `${cards.length} cards in ${Object.keys(bySet).length} sets written to app/public/catalog.all.json`,
+);
+console.log(
+  Object.entries(Object.groupBy(cards, (card) => card.rarity))
     .map(([rarity, group]) => `${rarity}: ${group!.length}`)
     .join(', '),
 );
