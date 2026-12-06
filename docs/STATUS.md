@@ -8,11 +8,9 @@ Dernière mise à jour : 2026-11-28
 - Vérifié en local : format, lint, 63 tests (images fabriquées), build.
 
 ## En cours
-Catalogue multi-sets (`feat/catalog-all-sets`) : à pousser et relire, vérifié sur téléphone (un nouveau set apparaît bien dans la progression).
-
-`fix/reading-reliability` (ADR 020, 155 tests, empilée sur la branche du catalogue, à pousser après elle) : suite à un faux numéro en faible lumière (`OP14-089` / `OP10-089`), le numéro n'est compté qu'après deux lectures identiques ; journal local ; boutons − / + pour corriger le total.
-- [x] mesure sur la vraie carte : 80 lectures du flux, aucun faux numéro (erreur ponctuelle)
-- [x] sur le téléphone, en faible lumière : essais concluants (plus de faux numéro constaté, attente acceptable, journal et corrections − / + fonctionnels)
+Refonte de l'interface (ADR 021), en 4 PR. Maquette validée.
+- `feat/ui-foundations` (PR 1, 155 tests, à pousser et relire) : variables de couleur, de forme et de typographie (thèmes clair et sombre), styles de base, boutons, cartes, pastilles ; appliqués à la page actuelle.
+  - [x] sur le téléphone : page lisible, barres système de la couleur du fond (plus de bande de couleur), tableau défilant sur le côté
 
 Limite du comptage (ADR 017) : sans vider le cadre, un doublon à la suite et un dos ne sont pas comptés. Non vérifié : total sur une série d'une trentaine de cartes.
 
@@ -22,7 +20,9 @@ Anomalie ouverte : une fois, une sortie détectée après environ 15 secondes. P
 Rien.
 
 ## Prochaine étape
-1. Mode pile : les cartes sont empilées sous la caméra, on retire celle du dessus pour lire la suivante. La zone ne se vide qu'à la fin. Piste : nouvelle carte au mouvement (immobile, mouvement, immobile), même numéro ou dos compris. Demandera un ADR qui revoit les ADR 006 et 017.
+1. Refonte, PR 2 : écran de scan sans défilement et navigation par onglets. PR 3 : Récap. PR 4 : export et finitions.
+2. Réflexion matérielle avant le mode pile : comment stocker et maintenir la pile sous la caméra (hauteur du dessus constante, alignement, éclairage fixe), et ce que cela change pour la lecture.
+3. Mode pile : nouvelle carte au mouvement (immobile, mouvement, immobile), même numéro ou dos compris. Demandera un ADR qui revoit les ADR 006 et 017.
 
 ## À vérifier
 - Lecture du numéro des cartes françaises : 10 / 15 sur une lecture (chiffre voisin collé, numéro non lu).

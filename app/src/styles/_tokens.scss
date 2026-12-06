@@ -1,0 +1,64 @@
+// Design tokens (maquette validée, décembre 2026). Thèmes clair et sombre : ceux du téléphone.
+// Un seul accent (bleu) ; le vert, l'orange et le rouge ne servent qu'à l'état du scan.
+:root {
+  color-scheme: light dark;
+
+  --bg: #f2f2f7;
+  --surface: #ffffff;
+  --surface-2: #f2f2f7;
+  --fg: #1c1c1e;
+  --muted: #5f5f66;
+  --line: rgb(60 60 67 / 16%);
+
+  --accent: #007aff;
+  --accent-ink: #0062cc;
+  --good: #34c759;
+  --good-ink: #1a7f37;
+  --warn: #ff9f0a;
+  --warn-ink: #9a5b00;
+  --bad: #ff3b30;
+  --bad-ink: #c9150b;
+
+  // Couleurs des cartes (pastilles de couleur).
+  --c-red: #e5484d;
+  --c-green: #30a46c;
+  --c-blue: #3e63dd;
+  --c-purple: #8e4ec6;
+  --c-black: #48484a;
+  --c-yellow: #f5b700;
+
+  --font:
+    -apple-system, blinkmacsystemfont, 'SF Pro Text', 'Inter', system-ui, 'Segoe UI', sans-serif;
+  --mono: ui-monospace, 'SF Mono', menlo, consolas, monospace;
+
+  --radius-s: 10px;
+  --radius-m: 14px;
+  --radius-l: 20px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  // Taille minimale d'une cible tactile.
+  --touch: 48px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #000000;
+    --surface: #1c1c1e;
+    --surface-2: #2c2c2e;
+    --fg: #f5f5f7;
+    --muted: #a1a1a8;
+    --line: rgb(120 120 128 / 36%);
+
+    --accent: #0a84ff;
+    --accent-ink: #4da3ff;
+    --good: #30d158;
+    --good-ink: #4ade80;
+    --warn-ink: #ffb340;
+    --bad: #ff453a;
+    --bad-ink: #ff6961;
+    --c-black: #8e8e93;
+  }
+}
