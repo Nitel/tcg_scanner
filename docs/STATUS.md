@@ -9,8 +9,9 @@ Dernière mise à jour : 2026-11-28
 
 ## En cours
 Refonte de l'interface (ADR 021), en 4 PR. Maquette validée.
-- `feat/ui-foundations` (PR 1, 155 tests, à pousser et relire) : variables de couleur, de forme et de typographie (thèmes clair et sombre), styles de base, boutons, cartes, pastilles ; appliqués à la page actuelle.
-  - [x] sur le téléphone : page lisible, barres système de la couleur du fond (plus de bande de couleur), tableau défilant sur le côté
+- PR 1 fusionnée (#16).
+- `feat/ui-shell` (PR 2, 1re partie, 164 tests) : état partagé (`ScannerStore`), navigation par onglets Scan / Récap / Export, la page actuelle répartie en trois écrans provisoires.
+  - [x] sur le téléphone : onglets et navigation vérifiés ; le Récap provisoire déborde sur le côté et supprime une ligne sans confirmation : repris dans la branche suivante
 
 Limite du comptage (ADR 017) : sans vider le cadre, un doublon à la suite et un dos ne sont pas comptés. Non vérifié : total sur une série d'une trentaine de cartes.
 
@@ -20,7 +21,7 @@ Anomalie ouverte : une fois, une sortie détectée après environ 15 secondes. P
 Rien.
 
 ## Prochaine étape
-1. Refonte, PR 2 : écran de scan sans défilement et navigation par onglets. PR 3 : Récap. PR 4 : export et finitions.
+1. Refonte, PR 2 (2e partie) : nouvel écran de scan sans défilement et feuille du bas. PR 3 : Récap. PR 4 : export et finitions.
 2. Réflexion matérielle avant le mode pile : comment stocker et maintenir la pile sous la caméra (hauteur du dessus constante, alignement, éclairage fixe), et ce que cela change pour la lecture.
 3. Mode pile : nouvelle carte au mouvement (immobile, mouvement, immobile), même numéro ou dos compris. Demandera un ADR qui revoit les ADR 006 et 017.
 

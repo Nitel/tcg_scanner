@@ -1,0 +1,129 @@
+<h1>Récap</h1>
+
+<p>Comptées : {{ store.total() }} · dont illisibles : {{ store.tally().unreadable }}</p>
+@if (store.catalogMissing()) {
+  <p>Catalogue absent ou illisible : raretés et couleurs non affichées.</p>
+}
+@if (store.sessionState().problem === 'load-failed') {
+  <p role="alert">
+    Le total enregistré est illisible. Rien ne sera sauvegardé avant une remise à zéro.
+  </p>
+}
+@if (store.sessionState().problem === 'save-failed') {
+  <p role="alert">La sauvegarde a échoué : le total sera perdu si l’app se ferme.</p>
+}
+
+@if (store.total() === 0) {
+  <p>Aucune carte comptée pour l’instant.</p>
+} @else {
+  <div class="table-scroll">
+    <table>
+      <caption>
+        Cartes comptées
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">Numéro</th>
+          <th scope="col">Langue</th>
+          <th scope="col">Set</th>
+          <th scope="col">Rareté</th>
+          <th scope="col">Couleur</th>
+          <th scope="col">Quantité</th>
+          <th scope="col">Corriger</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (line of store.lines(); track line.cardNumber + line.language) {
+          <tr>
+            <td>{{ line.cardNumber }}</td>
+            <td>{{ languageLabel(line.language) }}</td>
+            <td>{{ line.details?.setId }}</td>
+            <td>{{ line.details?.outOfSet ? 'Inconnue' : line.details?.rarity }}</td>
+            <td>{{ line.details?.color }}</td>
+            <td>{{ line.quantity }}</td>
+            <td class="correct">
+              <button
+                type="button"
+                (click)="store.correct(line.cardNumber, line.language, -1)"
+                [attr.aria-label]="
+                  'Retirer un exemplaire de ' + line.cardNumber + ' ' + languageLabel(line.language)
+                "
+              >
+                −
+              </button>
+              <button
+                type="button"
+                (click)="store.correct(line.cardNumber, line.language, 1)"
+                [attr.aria-label]="
+                  'Ajouter un exemplaire de ' + line.cardNumber + ' ' + languageLabel(line.language)
+                "
+              >
+                +
+              </button>
+            </td>
+          </tr>
+        }
+        @if (store.tally().unreadable) {
+          <tr>
+            <td colspan="5">Illisibles</td>
+            <td>{{ store.tally().unreadable }}</td>
+            <td class="correct">
+              <button
+                type="button"
+                (click)="store.correctUnreadable(-1)"
+                aria-label="Retirer une carte illisible"
+              >
+                −
+              </button>
+              <button
+                type="button"
+                (click)="store.correctUnreadable(1)"
+                aria-label="Ajouter une carte illisible"
+              >
+                +
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
+
+@if (store.progress().length > 0) {
+  <section aria-labelledby="progress-title">
+    <h2 id="progress-title">Progression par set</h2>
+    @for (set of store.progress(); track set.setId) {
+      <details>
+        <summary>
+          {{ set.setId }} : {{ set.owned }} / {{ set.total }} ({{ percentOwned(set) }} %)
+          @if (isGrowing(set.setId)) {
+            · total approximatif
+          }
+        </summary>
+        <p>
+          @if (set.missing.length === 0) {
+            Set complet.
+          } @else {
+            Manquantes : {{ set.missing.join(', ') }}
+          }
+        </p>
+      </details>
+    }
+  </section>
+}
+
+@if (store.journalLines().length > 0) {
+  <details class="journal">
+    <summary>Journal des dernières cartes comptées</summary>
+    <ol>
+      @for (line of store.journalLines(); track $index) {
+        <li>{{ line }}</li>
+      }
+    </ol>
+  </details>
+}
+
+@if (store.total() > 0 || store.sessionState().problem === 'load-failed') {
+  <button type="button" class="btn btn--danger" (click)="reset()">Remettre à zéro</button>
+}

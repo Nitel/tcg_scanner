@@ -1,0 +1,31 @@
+<h1>Export</h1>
+
+<p>Comptées : {{ store.total() }}</p>
+@if (store.total() === 0) {
+  <p>Aucune carte comptée : il n’y a rien à exporter.</p>
+}
+<div class="actions">
+  <button
+    type="button"
+    class="btn"
+    (click)="store.exportFile('csv')"
+    [disabled]="store.total() === 0 || store.catalogMissing()"
+  >
+    Exporter en CSV
+  </button>
+  <button
+    type="button"
+    class="btn btn--secondary"
+    (click)="store.exportFile('json')"
+    [disabled]="store.total() === 0 || store.catalogMissing()"
+  >
+    Exporter en JSON
+  </button>
+</div>
+@if (store.catalogMissing()) {
+  <p>Export impossible sans catalogue : il classe les cartes selon le set.</p>
+}
+@if (store.exportFailed()) {
+  <p role="alert">L’export a échoué.</p>
+}
+<p class="note">Le fichier est partagé par le menu d’Android : vous choisissez où il va.</p>
