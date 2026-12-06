@@ -1,8 +1,13 @@
 <div class="actions">
-  <button type="button" (click)="start()" [disabled]="isActive()">Démarrer la caméra</button>
-  <button type="button" (click)="stop()" [disabled]="!isActive()">Arrêter</button>
+  <button type="button" class="btn" (click)="start()" [disabled]="isActive()">
+    Démarrer la caméra
+  </button>
+  <button type="button" class="btn btn--secondary" (click)="stop()" [disabled]="!isActive()">
+    Arrêter
+  </button>
   <button
     type="button"
+    class="btn btn--secondary"
     (click)="calibrate()"
     [disabled]="state().status !== 'running' || scanState().calibration === 'pending'"
   >
@@ -116,76 +121,78 @@
 </div>
 
 @if (total() > 0) {
-  <table>
-    <caption>
-      Cartes comptées
-    </caption>
-    <thead>
-      <tr>
-        <th scope="col">Numéro</th>
-        <th scope="col">Langue</th>
-        <th scope="col">Set</th>
-        <th scope="col">Rareté</th>
-        <th scope="col">Couleur</th>
-        <th scope="col">Quantité</th>
-        <th scope="col">Corriger</th>
-      </tr>
-    </thead>
-    <tbody>
-      @for (line of lines(); track line.cardNumber) {
+  <div class="table-scroll">
+    <table>
+      <caption>
+        Cartes comptées
+      </caption>
+      <thead>
         <tr>
-          <td>{{ line.cardNumber }}</td>
-          <td>{{ languageLabel(line.language) }}</td>
-          <td>{{ line.details?.setId }}</td>
-          <td>{{ line.details?.outOfSet ? 'Inconnue' : line.details?.rarity }}</td>
-          <td>{{ line.details?.color }}</td>
-          <td>{{ line.quantity }}</td>
-          <td class="correct">
-            <button
-              type="button"
-              (click)="correct(line.cardNumber, line.language, -1)"
-              [attr.aria-label]="
-                'Retirer un exemplaire de ' + line.cardNumber + ' ' + languageLabel(line.language)
-              "
-            >
-              −
-            </button>
-            <button
-              type="button"
-              (click)="correct(line.cardNumber, line.language, 1)"
-              [attr.aria-label]="
-                'Ajouter un exemplaire de ' + line.cardNumber + ' ' + languageLabel(line.language)
-              "
-            >
-              +
-            </button>
-          </td>
+          <th scope="col">Numéro</th>
+          <th scope="col">Langue</th>
+          <th scope="col">Set</th>
+          <th scope="col">Rareté</th>
+          <th scope="col">Couleur</th>
+          <th scope="col">Quantité</th>
+          <th scope="col">Corriger</th>
         </tr>
-      }
-      @if (tally().unreadable) {
-        <tr>
-          <td colspan="5">Illisibles</td>
-          <td>{{ tally().unreadable }}</td>
-          <td class="correct">
-            <button
-              type="button"
-              (click)="correctUnreadable(-1)"
-              aria-label="Retirer une carte illisible"
-            >
-              −
-            </button>
-            <button
-              type="button"
-              (click)="correctUnreadable(1)"
-              aria-label="Ajouter une carte illisible"
-            >
-              +
-            </button>
-          </td>
-        </tr>
-      }
-    </tbody>
-  </table>
+      </thead>
+      <tbody>
+        @for (line of lines(); track line.cardNumber) {
+          <tr>
+            <td>{{ line.cardNumber }}</td>
+            <td>{{ languageLabel(line.language) }}</td>
+            <td>{{ line.details?.setId }}</td>
+            <td>{{ line.details?.outOfSet ? 'Inconnue' : line.details?.rarity }}</td>
+            <td>{{ line.details?.color }}</td>
+            <td>{{ line.quantity }}</td>
+            <td class="correct">
+              <button
+                type="button"
+                (click)="correct(line.cardNumber, line.language, -1)"
+                [attr.aria-label]="
+                  'Retirer un exemplaire de ' + line.cardNumber + ' ' + languageLabel(line.language)
+                "
+              >
+                −
+              </button>
+              <button
+                type="button"
+                (click)="correct(line.cardNumber, line.language, 1)"
+                [attr.aria-label]="
+                  'Ajouter un exemplaire de ' + line.cardNumber + ' ' + languageLabel(line.language)
+                "
+              >
+                +
+              </button>
+            </td>
+          </tr>
+        }
+        @if (tally().unreadable) {
+          <tr>
+            <td colspan="5">Illisibles</td>
+            <td>{{ tally().unreadable }}</td>
+            <td class="correct">
+              <button
+                type="button"
+                (click)="correctUnreadable(-1)"
+                aria-label="Retirer une carte illisible"
+              >
+                −
+              </button>
+              <button
+                type="button"
+                (click)="correctUnreadable(1)"
+                aria-label="Ajouter une carte illisible"
+              >
+                +
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
 }
 @if (progress().length > 0) {
   <section aria-labelledby="progress-title">
@@ -211,10 +218,15 @@
 }
 @if (total() > 0) {
   <div class="actions">
-    <button type="button" (click)="exportFile('csv')" [disabled]="catalogMissing()">
+    <button type="button" class="btn" (click)="exportFile('csv')" [disabled]="catalogMissing()">
       Exporter en CSV
     </button>
-    <button type="button" (click)="exportFile('json')" [disabled]="catalogMissing()">
+    <button
+      type="button"
+      class="btn btn--secondary"
+      (click)="exportFile('json')"
+      [disabled]="catalogMissing()"
+    >
       Exporter en JSON
     </button>
   </div>
@@ -226,7 +238,7 @@
   }
 }
 @if (total() > 0 || sessionState().problem === 'load-failed') {
-  <button type="button" (click)="resetTally()">Remettre à zéro</button>
+  <button type="button" class="btn btn--danger" (click)="resetTally()">Remettre à zéro</button>
 }
 
 @if (journalLines().length > 0) {

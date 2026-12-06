@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Same as the bg token of app/src/styles/_tokens.scss: the system bars blend with the page. -->
+    <color name="app_background">#F2F2F7</color>
+</resources>

@@ -1,0 +1,98 @@
+// Composants partagés par les écrans. Une classe par rôle, pas de dépendance externe.
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--touch);
+  padding: var(--space-3) var(--space-4);
+  border: 0;
+  border-radius: var(--radius-m);
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+  font-size: 1rem;
+  cursor: pointer;
+
+  &:active:not(:disabled) {
+    transform: scale(0.985);
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  &--secondary {
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+    color: var(--accent-ink);
+  }
+
+  &--danger {
+    background: color-mix(in srgb, var(--bad) 13%, transparent);
+    color: var(--bad-ink);
+  }
+
+  // Petit bouton rond, pour une icône ou un − / +.
+  &--round {
+    width: var(--touch);
+    padding: 0;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--fg) 8%, transparent);
+    color: var(--muted);
+  }
+}
+
+.card {
+  padding: var(--space-4);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+}
+
+// Pastille d'état : la couleur est portée par `data-tone` (accent, good, warn, bad).
+.pill {
+  --tone: var(--accent);
+  --tone-ink: var(--accent-ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 12px 4px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--tone) 15%, transparent);
+  color: var(--tone-ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
+
+  &::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--tone);
+  }
+
+  &[data-tone='good'] {
+    --tone: var(--good);
+    --tone-ink: var(--good-ink);
+  }
+
+  &[data-tone='warn'] {
+    --tone: var(--warn);
+    --tone-ink: var(--warn-ink);
+  }
+
+  &[data-tone='bad'] {
+    --tone: var(--bad);
+    --tone-ink: var(--bad-ink);
+  }
+}
+
+// Petite étiquette (langue, rareté).
+.badge {
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--fg) 9%, transparent);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
