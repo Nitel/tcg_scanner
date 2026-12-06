@@ -1,6 +1,6 @@
 import { parseCardNumber, type CardNumber } from './card-number';
 import type { CatalogCard } from './catalog-card';
-import { buildExportRows, toCsv, toJson } from './export';
+import { buildExportRows, csvLines, toCsv, toJson } from './export';
 import type { Tally } from './tally';
 
 // Fictive cards only.
@@ -128,6 +128,16 @@ describe('toCsv', () => {
     ]);
 
     expect(csv).toContain('other_set;"A;B";');
+  });
+});
+
+describe('csvLines', () => {
+  it('gives the header and one line per row, without the byte order mark', () => {
+    const lines = csvLines(buildExportRows(TALLY, CATALOG));
+
+    expect(lines[0]).toBe('category;set_id;card_number;language;color;rarity;quantity');
+    expect(lines).toHaveLength(11);
+    expect(lines.every((line) => line.charCodeAt(0) !== 0xfeff)).toBe(true);
   });
 });
 

@@ -58,6 +58,15 @@
           —
         }
       </div>
+      @if (store.sessionState().problem; as problem) {
+        <p class="warning" role="alert">
+          {{
+            problem === 'load-failed'
+              ? 'Total illisible : rien n’est sauvegardé.'
+              : 'La sauvegarde a échoué.'
+          }}
+        </p>
+      }
       <div class="meta">
         @if (reading.cardNumber && store.currentCard(); as card) {
           @if (card.outOfSet) {

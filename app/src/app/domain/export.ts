@@ -110,10 +110,14 @@ const BYTE_ORDER_MARK = String.fromCharCode(0xfeff);
 const escapeCsv = (value: string): string =>
   /[;"\r\n]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value;
 
+/** The lines of the CSV file, header first, `;` separated. */
+export function csvLines(rows: readonly ExportRow[]): string[] {
+  return [COLUMNS, ...rows.map(fields)].map((line) => line.map(escapeCsv).join(';'));
+}
+
 /** `;` separated, UTF-8 with a byte order mark and CRLF line ends, as French spreadsheets expect. */
 export function toCsv(rows: readonly ExportRow[]): string {
-  const lines = [COLUMNS, ...rows.map(fields)].map((line) => line.map(escapeCsv).join(';'));
-  return `${BYTE_ORDER_MARK}${lines.join('\r\n')}\r\n`;
+  return `${BYTE_ORDER_MARK}${csvLines(rows).join('\r\n')}\r\n`;
 }
 
 /** Same rows as objects, then the progress of each set. Unknown values are `null`. */
