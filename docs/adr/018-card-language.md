@@ -1,6 +1,6 @@
 # ADR 018 : langue de la carte (EN ou FR)
 
-- Statut : Accepté
+- Statut : Accepté (amendé par ADR 020)
 - Date : 2026-12-04
 - Amende les ADR 002 et 007
 

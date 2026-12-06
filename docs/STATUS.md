@@ -8,11 +8,11 @@ Dernière mise à jour : 2026-11-28
 - Vérifié en local : format, lint, 63 tests (images fabriquées), build.
 
 ## En cours
-Outillage fusionné (PR #13). `feat/catalog-all-sets` (ADR 019, 142 tests et 7 tests du script) : catalogue de tous les sets, progression par set avec manquantes, à pousser et relire.
-- [x] génération réelle : 2 969 cartes, 62 sets, aucun cas inexpliqué, liste française de l'OP-18 identique
-- [x] les 46 numéros du jeu d'essai (OP18, EB05) sont dans le catalogue
-- [x] sur le téléphone (vérifié sur l'écran et les fichiers) : set, rareté et couleur des EB05 ; progression EB05 5 / 61 et OP18 6 / 119 ; manquantes dépliables (56 et 113) ; CSV et JSON avec `other_set` renseigné, `progress` et total de 13 cartes
-- [ ] un nouveau set qui apparaît dans la progression après un scan réel
+Catalogue multi-sets (`feat/catalog-all-sets`) : à pousser et relire, vérifié sur téléphone (un nouveau set apparaît bien dans la progression).
+
+`fix/reading-reliability` (ADR 020, 155 tests, empilée sur la branche du catalogue, à pousser après elle) : suite à un faux numéro en faible lumière (`OP14-089` / `OP10-089`), le numéro n'est compté qu'après deux lectures identiques ; journal local ; boutons − / + pour corriger le total.
+- [x] mesure sur la vraie carte : 80 lectures du flux, aucun faux numéro (erreur ponctuelle)
+- [x] sur le téléphone, en faible lumière : essais concluants (plus de faux numéro constaté, attente acceptable, journal et corrections − / + fonctionnels)
 
 Limite du comptage (ADR 017) : sans vider le cadre, un doublon à la suite et un dos ne sont pas comptés. Non vérifié : total sur une série d'une trentaine de cartes.
 
