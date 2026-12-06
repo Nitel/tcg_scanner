@@ -54,6 +54,23 @@ td {
   font-size: 1.25rem;
 }
 
+.correct {
+  white-space: nowrap;
+
+  button {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    margin-right: 0.25rem;
+    padding: 0;
+    font-size: 1.25rem;
+  }
+}
+
+.journal {
+  margin: 1rem 0;
+  font-size: 0.875rem;
+}
+
 h2 {
   font-size: 1.125rem;
 }

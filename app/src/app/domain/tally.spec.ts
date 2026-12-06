@@ -1,5 +1,12 @@
 import { parseCardNumber } from './card-number';
-import { addToTally, EMPTY_TALLY, parseTally, totalCards } from './tally';
+import {
+  addToTally,
+  changeQuantity,
+  changeUnreadable,
+  EMPTY_TALLY,
+  parseTally,
+  totalCards,
+} from './tally';
 
 const A = parseCardNumber('OP18-001')!;
 const B = parseCardNumber('OP18-002')!;
@@ -52,5 +59,38 @@ describe('parseTally', () => {
     { lines: [{ cardNumber: 'OP18-001', quantity: 1, language: 'de' }], unreadable: 0 },
   ])('rejects %j', (data) => {
     expect(parseTally(data)).toBeUndefined();
+  });
+});
+
+describe('manual corrections', () => {
+  const tally = [en(A), en(A), fr(A), undefined].reduce(addToTally, EMPTY_TALLY);
+
+  it('removes and adds copies of one line, without touching the others', () => {
+    const fewer = changeQuantity(tally, A, 'en', -1);
+    const more = changeQuantity(tally, A, 'fr', 1);
+
+    expect(fewer.lines.map((l) => [l.language, l.quantity])).toEqual([
+      ['en', 1],
+      ['fr', 1],
+    ]);
+    expect(more.lines.map((l) => [l.language, l.quantity])).toEqual([
+      ['en', 2],
+      ['fr', 2],
+    ]);
+  });
+
+  it('drops a line that reaches zero', () => {
+    const fewer = changeQuantity(tally, A, 'fr', -1);
+
+    expect(fewer.lines.map((l) => l.language)).toEqual(['en']);
+  });
+
+  it('ignores a line that does not exist', () => {
+    expect(changeQuantity(tally, B, 'en', -1)).toEqual(tally);
+  });
+
+  it('adjusts the unreadable cards, never below zero', () => {
+    expect(changeUnreadable(tally, 1).unreadable).toBe(2);
+    expect(changeUnreadable(tally, -5).unreadable).toBe(0);
   });
 });

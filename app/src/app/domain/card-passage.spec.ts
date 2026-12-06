@@ -7,7 +7,6 @@ const B = parseCardNumber('OP18-002')!;
 const C = parseCardNumber('OP18-003')!;
 const EN = { en: 9, fr: 0 };
 const FR = { en: 0, fr: 9 };
-const THIN = { en: 1, fr: 0 };
 
 describe('CardPassage', () => {
   let passage: CardPassage;
@@ -17,38 +16,62 @@ describe('CardPassage', () => {
     passage.start();
   });
 
-  it('counts the first read once, when its language is clear', () => {
-    expect(passage.read(A, EN)).toEqual({ cardNumber: A, language: 'en' });
+  it('counts a number once it was read twice in a row, with its language', () => {
+    expect(passage.read(A, EN)).toBeUndefined();
+    expect(passage.read(A, EN)).toMatchObject({ cardNumber: A, language: 'en', reads: 2 });
     expect(passage.read(A, EN)).toBeUndefined();
     expect(passage.end()).toBeUndefined();
   });
 
+  it('does not count a number read only once, even if the card then leaves', () => {
+    passage.read(A, EN);
+
+    expect(passage.end()).toBe('unreadable');
+  });
+
+  it('does not trust an isolated misread among good reads', () => {
+    // 0 read as 4: the wrong number never gets two reads in a row.
+    expect([A, B, A, C, A].map((n) => passage.read(n, EN))).toEqual(Array(5).fill(undefined));
+    expect(passage.end()).toBe('unreadable');
+  });
+
   it('waits for the language, then counts with it', () => {
-    expect(passage.read(A, THIN)).toBeUndefined();
+    passage.read(A, NO_EVIDENCE);
+    expect(passage.read(A, NO_EVIDENCE)).toBeUndefined();
     expect(passage.isCounted).toBe(false);
 
-    expect(passage.read(A, { en: 0, fr: 5 })).toEqual({ cardNumber: A, language: 'fr' });
+    expect(passage.read(A, { en: 0, fr: 9 })).toMatchObject({
+      cardNumber: A,
+      language: 'fr',
+      reads: 3,
+    });
   });
 
   it('counts without language after a few reads', () => {
-    expect(passage.read(A, NO_EVIDENCE)).toBeUndefined();
+    passage.read(A, NO_EVIDENCE);
     expect(passage.read(A, NO_EVIDENCE)).toBeUndefined();
 
-    expect(passage.read(A, NO_EVIDENCE)).toEqual({ cardNumber: A, language: undefined });
+    expect(passage.read(A, NO_EVIDENCE)).toMatchObject({
+      cardNumber: A,
+      language: undefined,
+      reads: 3,
+    });
   });
 
-  it('counts a card removed before its language was clear', () => {
-    passage.read(A, THIN);
+  it('counts a card removed after two reads without a clear language', () => {
+    passage.read(A, NO_EVIDENCE);
+    passage.read(A, NO_EVIDENCE);
 
-    expect(passage.end()).toEqual({ cardNumber: A, language: undefined });
+    expect(passage.end()).toMatchObject({ cardNumber: A, language: undefined, reads: 2 });
     expect(passage.end()).toBeUndefined();
   });
 
   it('starts over when another number is read before counting', () => {
-    passage.read(A, THIN);
-    passage.read(B, THIN);
+    passage.read(A, NO_EVIDENCE);
+    passage.read(B, NO_EVIDENCE);
+    passage.read(B, NO_EVIDENCE);
 
-    expect(passage.end()).toEqual({ cardNumber: B, language: undefined });
+    expect(passage.end()).toMatchObject({ cardNumber: B, reads: 2 });
   });
 
   it('counts an unread card as unreadable, once', () => {
@@ -58,12 +81,14 @@ describe('CardPassage', () => {
 
   it('needs two identical reads to change number', () => {
     passage.read(A, EN);
+    passage.read(A, EN);
 
     expect(passage.read(B, FR)).toBeUndefined();
-    expect(passage.read(B, FR)).toEqual({ cardNumber: B, language: 'fr' });
+    expect(passage.read(B, FR)).toMatchObject({ cardNumber: B, language: 'fr' });
   });
 
-  it('ignores an isolated different read', () => {
+  it('ignores an isolated different read after counting', () => {
+    passage.read(A, EN);
     passage.read(A, EN);
 
     expect([B, A, B, C].map((n) => passage.read(n, EN))).toEqual(Array(4).fill(undefined));
@@ -71,8 +96,10 @@ describe('CardPassage', () => {
 
   it('counts the same number again on the next passage', () => {
     passage.read(A, EN);
+    passage.read(A, EN);
     passage.end();
     passage.start();
+    passage.read(A, EN);
 
     expect(passage.read(A, EN)).toBeDefined();
   });

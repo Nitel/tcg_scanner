@@ -1,6 +1,11 @@
 import { parseCardNumber, type CardNumber } from './card-number';
-import type { CountedCard } from './card-passage';
 import type { Language } from './language';
+
+/** What identifies a card in the tally: its number and its language. */
+export interface CardKey {
+  readonly cardNumber: CardNumber;
+  readonly language: Language | undefined;
+}
 
 export interface TallyLine {
   readonly cardNumber: CardNumber;
@@ -21,18 +26,40 @@ export const EMPTY_TALLY: Tally = { lines: [], unreadable: 0 };
 const LANGUAGE_ORDER: readonly (Language | undefined)[] = ['en', 'fr', undefined];
 
 /** `undefined` adds an unreadable card. */
-export function addToTally(tally: Tally, card: CountedCard | undefined): Tally {
+export function addToTally(tally: Tally, card: CardKey | undefined): Tally {
   if (!card) return { ...tally, unreadable: tally.unreadable + 1 };
   const same = (line: TallyLine): boolean =>
     line.cardNumber === card.cardNumber && line.language === card.language;
   const quantity = tally.lines.find(same)?.quantity ?? 0;
-  const lines = [...tally.lines.filter((line) => !same(line)), { ...card, quantity: quantity + 1 }];
+  const lines = [
+    ...tally.lines.filter((line) => !same(line)),
+    { cardNumber: card.cardNumber, language: card.language, quantity: quantity + 1 },
+  ];
   lines.sort(
     (a, b) =>
       a.cardNumber.localeCompare(b.cardNumber) ||
       LANGUAGE_ORDER.indexOf(a.language) - LANGUAGE_ORDER.indexOf(b.language),
   );
   return { ...tally, lines };
+}
+
+/** Adds `delta` copies to an existing line; the line disappears at zero. For manual corrections. */
+export function changeQuantity(
+  tally: Tally,
+  cardNumber: CardNumber,
+  language: Language | undefined,
+  delta: number,
+): Tally {
+  const lines = tally.lines.flatMap((line) => {
+    if (line.cardNumber !== cardNumber || line.language !== language) return [line];
+    const quantity = line.quantity + delta;
+    return quantity > 0 ? [{ ...line, quantity }] : [];
+  });
+  return { ...tally, lines };
+}
+
+export function changeUnreadable(tally: Tally, delta: number): Tally {
+  return { ...tally, unreadable: Math.max(0, tally.unreadable + delta) };
 }
 
 export function totalCards(tally: Tally): number {

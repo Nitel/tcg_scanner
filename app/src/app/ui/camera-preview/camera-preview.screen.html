@@ -128,6 +128,7 @@
         <th scope="col">Rareté</th>
         <th scope="col">Couleur</th>
         <th scope="col">Quantité</th>
+        <th scope="col">Corriger</th>
       </tr>
     </thead>
     <tbody>
@@ -139,12 +140,48 @@
           <td>{{ line.details?.outOfSet ? 'Inconnue' : line.details?.rarity }}</td>
           <td>{{ line.details?.color }}</td>
           <td>{{ line.quantity }}</td>
+          <td class="correct">
+            <button
+              type="button"
+              (click)="correct(line.cardNumber, line.language, -1)"
+              [attr.aria-label]="
+                'Retirer un exemplaire de ' + line.cardNumber + ' ' + languageLabel(line.language)
+              "
+            >
+              −
+            </button>
+            <button
+              type="button"
+              (click)="correct(line.cardNumber, line.language, 1)"
+              [attr.aria-label]="
+                'Ajouter un exemplaire de ' + line.cardNumber + ' ' + languageLabel(line.language)
+              "
+            >
+              +
+            </button>
+          </td>
         </tr>
       }
       @if (tally().unreadable) {
         <tr>
           <td colspan="5">Illisibles</td>
           <td>{{ tally().unreadable }}</td>
+          <td class="correct">
+            <button
+              type="button"
+              (click)="correctUnreadable(-1)"
+              aria-label="Retirer une carte illisible"
+            >
+              −
+            </button>
+            <button
+              type="button"
+              (click)="correctUnreadable(1)"
+              aria-label="Ajouter une carte illisible"
+            >
+              +
+            </button>
+          </td>
         </tr>
       }
     </tbody>
@@ -190,4 +227,15 @@
 }
 @if (total() > 0 || sessionState().problem === 'load-failed') {
   <button type="button" (click)="resetTally()">Remettre à zéro</button>
+}
+
+@if (journalLines().length > 0) {
+  <details class="journal">
+    <summary>Journal des dernières cartes comptées</summary>
+    <ol>
+      @for (line of journalLines(); track $index) {
+        <li>{{ line }}</li>
+      }
+    </ol>
+  </details>
 }

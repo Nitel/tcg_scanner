@@ -19,6 +19,7 @@ import {
   INITIAL_CAPTURE_STATE,
   type EvalCaptureState,
 } from '../../application/eval-capture';
+import { CountJournal } from '../../application/count-journal';
 import { exportTally, type ExportFormat } from '../../application/export-session';
 import type { CameraFailure } from '../../application/ports/camera.port';
 import {
@@ -27,6 +28,8 @@ import {
   type TallySessionState,
 } from '../../application/tally-session';
 import type { Catalog } from '../../domain/catalog';
+import type { CardNumber } from '../../domain/card-number';
+import type { JournalEntry } from '../../domain/journal';
 import type { Language } from '../../domain/language';
 import { buildProgress, GROWING_SETS, percentOwned } from '../../domain/progress';
 import { totalCards } from '../../domain/tally';
@@ -35,6 +38,7 @@ import { CARD_DETECTOR_PORT } from '../card-detector.token';
 import { cardDetails } from '../card-details';
 import { CATALOG_PORT } from '../catalog.token';
 import { EXPORT_PORT } from '../export.token';
+import { JOURNAL_PORT } from '../journal.token';
 import { OCR_PORT } from '../ocr.token';
 import { PHOTO_STORE_PORT } from '../photo-store.token';
 import { SESSION_STORAGE_PORT } from '../session-storage.token';
@@ -44,6 +48,22 @@ const LANGUAGE_LABELS: Record<Language, string> = { en: 'EN', fr: 'FR' };
 /** Unknown language: shown with a question mark. */
 export const languageLabel = (language: Language | undefined): string =>
   language ? LANGUAGE_LABELS[language] : '?';
+
+/** One line of the journal: time, what changed, and what the reading saw. */
+function describeEntry(entry: JournalEntry): string {
+  const time = new Date(entry.at).toLocaleTimeString('fr-FR');
+  const language = languageLabel(entry.language);
+  if (entry.kind === 'corrected') {
+    const what = entry.cardNumber ? `${entry.cardNumber} ${language}` : 'illisible';
+    return `${time} · correction ${entry.change && entry.change > 0 ? '+1' : '−1'} : ${what}`;
+  }
+  if (entry.kind === 'unreadable')
+    return `${time} · illisible après ${entry.attempts ?? '?'} essais`;
+  const evidence = entry.evidence
+    ? `, indices EN ${entry.evidence.en} / FR ${entry.evidence.fr}`
+    : '';
+  return `${time} · ${entry.cardNumber} ${language} · ${entry.reads ?? '?'} lectures, ${entry.attempts ?? '?'} essais${evidence}`;
+}
 
 const FAILURE_MESSAGES: Record<CameraFailure, string> = {
   'permission-denied':
@@ -87,6 +107,17 @@ export class CameraPreviewScreen implements OnDestroy {
       details: catalog ? cardDetails(catalog, line.cardNumber) : undefined,
     }));
   });
+  protected readonly journalEntries = signal<readonly JournalEntry[]>([]);
+  private readonly journal = new CountJournal(inject(JOURNAL_PORT), (entries) =>
+    this.journalEntries.set(entries),
+  );
+  /** The latest entries first, as lines to read. */
+  protected readonly journalLines = computed(() =>
+    this.journalEntries()
+      .slice(-20)
+      .reverse()
+      .map((entry) => describeEntry(entry)),
+  );
   protected readonly languageLabel = languageLabel;
   protected readonly percentOwned = percentOwned;
   protected readonly isGrowing = (setId: string): boolean => GROWING_SETS.includes(setId);
@@ -106,7 +137,10 @@ export class CameraPreviewScreen implements OnDestroy {
     this.detector,
     inject(OCR_PORT),
     (state) => this.readingState.set(state),
-    (card) => void this.session.add(card),
+    (card, attempts) => {
+      void this.session.add(card);
+      this.journal.recordCard(card, attempts);
+    },
   );
   protected readonly scanState = signal<ScanState>(INITIAL_SCAN_STATE);
   private readonly scan = new CardScan(this.detector, (state) => {
@@ -170,6 +204,16 @@ export class CameraPreviewScreen implements OnDestroy {
     } catch {
       this.exportFailed.set(true);
     }
+  }
+
+  protected correct(cardNumber: CardNumber, language: Language | undefined, delta: number): void {
+    void this.session.adjust(cardNumber, language, delta);
+    this.journal.recordCorrection(cardNumber, language, delta);
+  }
+
+  protected correctUnreadable(delta: number): void {
+    void this.session.adjustUnreadable(delta);
+    this.journal.recordCorrection(undefined, undefined, delta);
   }
 
   protected resetTally(): void {

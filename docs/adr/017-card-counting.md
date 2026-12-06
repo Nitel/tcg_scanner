@@ -1,6 +1,6 @@
 # ADR 017 : comptage par passage
 
-- Statut : Accepté
+- Statut : Accepté (amendé par ADR 020)
 - Date : 2026-11-28
 - Précise l'ADR 006
 
@@ -8,7 +8,7 @@
 L'ADR 006 compte une carte par passage et prévoit qu'un numéro différent, sans sortie, compte comme une nouvelle carte. Une lecture isolée erronée ajouterait alors une carte qui n'existe pas.
 
 ## Décision
-- La première lecture d'un passage compte la carte (ADR 018 : une fois sa langue connue).
+- Un numéro lu deux fois de suite compte la carte (ADR 018 : une fois sa langue connue ; ADR 020 : deux lectures identiques au lieu d'une).
 - Pour changer de numéro pendant le même passage, le nouveau numéro doit être lu **deux fois de suite** (les lectures vides n'interrompent pas la suite).
 - Une fois la carte comptée, la lecture continue toutes les 300 ms au plus, pour voir une carte glissée dessus.
 - Sortie sans aucune lecture : une carte `unreadable`.
