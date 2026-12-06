@@ -102,4 +102,27 @@ describe('TallySession', () => {
 
     expect(state.tally).toEqual(EMPTY_TALLY);
   });
+
+  it('applies a manual correction and saves it', async () => {
+    await session.restore();
+    await session.add(A);
+    await session.add(A);
+
+    await session.adjust(A.cardNumber, A.language, -1);
+    await session.adjustUnreadable(1);
+
+    expect(state.tally.lines).toEqual([{ ...A, quantity: 1 }]);
+    expect(state.tally.unreadable).toBe(1);
+    expect(storage.saved).toEqual(state.tally);
+  });
+
+  it('applies a correction made while loading to the saved tally', async () => {
+    storage.saved = addToTally(addToTally(EMPTY_TALLY, A), A);
+
+    const restoring = session.restore();
+    await session.adjust(A.cardNumber, A.language, -1);
+    await restoring;
+
+    expect(state.tally.lines).toEqual([{ ...A, quantity: 1 }]);
+  });
 });

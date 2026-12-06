@@ -54,7 +54,8 @@ export class CardReading {
     private readonly detector: Pick<CardDetectorPort, 'zoneFor'>,
     private readonly ocr: OcrPort,
     private readonly onState: (state: ReadingState) => void,
-    private readonly onCard: (card: CountedCard | undefined) => void,
+    /** `attempts`: reads tried since the card entered. */
+    private readonly onCard: (card: CountedCard | undefined, attempts: number) => void,
     private readonly now: () => number = () => performance.now(),
   ) {}
 
@@ -69,7 +70,7 @@ export class CardReading {
     if (scan.exits > this.exits) {
       this.exits = scan.exits;
       const ended = this.passage.end();
-      if (ended) this.onCard(ended === 'unreadable' ? undefined : ended);
+      if (ended) this.onCard(ended === 'unreadable' ? undefined : ended, this.state.attempts);
       if (ended && ended !== 'unreadable') {
         this.emit({ ...this.state, cardNumber: ended.cardNumber, language: ended.language });
       }
@@ -117,7 +118,7 @@ export class CardReading {
     const numbers = findCardNumbers(text, { correctConfusions: true });
     const counted =
       numbers.length === 1 ? this.passage.read(numbers[0]!, languageEvidence(text)) : undefined;
-    if (counted) this.onCard(counted);
+    if (counted) this.onCard(counted, this.state.attempts + 1);
     this.emit({
       cardNumber: counted?.cardNumber ?? this.state.cardNumber,
       language: counted ? counted.language : this.state.language,

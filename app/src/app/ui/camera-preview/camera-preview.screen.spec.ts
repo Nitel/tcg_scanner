@@ -5,6 +5,7 @@ import { CAMERA_PORT } from '../camera.token';
 import { CARD_DETECTOR_PORT } from '../card-detector.token';
 import { CATALOG_PORT } from '../catalog.token';
 import { EXPORT_PORT } from '../export.token';
+import { JOURNAL_PORT } from '../journal.token';
 import { OCR_PORT } from '../ocr.token';
 import { PHOTO_STORE_PORT } from '../photo-store.token';
 import { SESSION_STORAGE_PORT } from '../session-storage.token';
@@ -30,6 +31,7 @@ describe('CameraPreviewScreen', () => {
         { provide: OCR_PORT, useValue: { recognizeText: () => Promise.resolve([]) } },
         { provide: CATALOG_PORT, useValue: { load: () => Promise.resolve(undefined) } },
         { provide: EXPORT_PORT, useValue: { exportFile: () => Promise.resolve() } },
+        { provide: JOURNAL_PORT, useValue: { load: () => [], save: () => undefined } },
         {
           provide: SESSION_STORAGE_PORT,
           useValue: { load: () => Promise.resolve(undefined) },

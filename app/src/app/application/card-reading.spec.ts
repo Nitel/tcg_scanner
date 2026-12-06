@@ -1,3 +1,4 @@
+import type { CountedCard } from '../domain/card-passage';
 import { CardReading, type ReadingState } from './card-reading';
 import { INITIAL_SCAN_STATE, type ScanState } from './card-scan';
 import type { CameraFrame } from './ports/camera-frame';
@@ -15,7 +16,7 @@ describe('CardReading', () => {
   let reading: CardReading;
   let release: (() => void) | undefined;
   let holdOcr: boolean;
-  let cards: ({ cardNumber: string; language: string | undefined } | undefined)[];
+  let cards: { card: CountedCard | undefined; attempts: number }[];
   let time: number;
 
   const scan = (entries: number, cardPresent = true, motion = 1): ScanState => ({
@@ -26,6 +27,12 @@ describe('CardReading', () => {
     cardPresent,
     observation: { occupancy: 1, coverage: 1, motion },
   });
+  /** One attempt for each scan state, the card staying still. */
+  const attempts = async (times: number, entries = 1): Promise<void> => {
+    for (let i = 0; i < times; i++) await reading.handleScan(scan(entries));
+  };
+  const counted = (): (string | undefined)[] =>
+    cards.map(({ card }) => (card ? `${card.cardNumber} ${card.language ?? '?'}` : undefined));
 
   beforeEach(() => {
     texts = [];
@@ -51,53 +58,83 @@ describe('CardReading', () => {
         },
       },
       (next) => (state = next),
-      (card) => cards.push(card),
+      (card, attemptCount) => cards.push({ card, attempts: attemptCount }),
       () => time,
     );
   });
 
-  it('counts a still card once, and checks it again only after a delay', async () => {
-    texts = [english('OP18-001')];
+  it('counts a still card once its number was read twice, then checks it again after a delay', async () => {
+    texts = [english('OP18-001'), english('OP18-001')];
 
-    await reading.handleScan(scan(1));
-    await reading.handleScan(scan(1));
+    await attempts(1);
+    expect(cards).toEqual([]);
+    expect(state.cardNumber).toBeUndefined();
+    await attempts(1);
 
-    expect(state).toMatchObject({ cardNumber: 'OP18-001', language: 'en', attempts: 1 });
-    expect(captures).toBe(1);
+    expect(counted()).toEqual(['OP18-001 en']);
+    expect(cards[0]?.attempts).toBe(2);
+    expect(state).toMatchObject({ cardNumber: 'OP18-001', language: 'en', attempts: 2 });
+    await attempts(1);
+    expect(captures).toBe(2);
     texts = [english('OP18-001')];
     time = 300;
-    await reading.handleScan(scan(1));
-    expect(captures).toBe(2);
-    expect(cards).toEqual([{ cardNumber: 'OP18-001', language: 'en' }]);
+    await attempts(1);
+    expect(captures).toBe(3);
+    expect(counted()).toEqual(['OP18-001 en']);
+  });
+
+  it('does not count an isolated misread among good reads', async () => {
+    // For instance OP14 read for OP10: it never gets two reads in a row.
+    texts = [english('OP18-001'), english('OP14-089'), english('OP18-001'), english('OP18-001')];
+
+    await attempts(4);
+
+    expect(counted()).toEqual(['OP18-001 en']);
+  });
+
+  it('counts a card read only once as unreadable when it leaves', async () => {
+    texts = [english('OP18-001')];
+    await attempts(1);
+
+    await reading.handleScan(scan(1, false));
+
+    expect(counted()).toEqual([undefined]);
+  });
+
+  it('counts a card that left unread as unreadable', async () => {
+    await attempts(1);
+    await reading.handleScan(scan(1, false));
+    await reading.handleScan(scan(1, false));
+
+    expect(counted()).toEqual([undefined]);
+    expect(cards[0]?.attempts).toBe(1);
   });
 
   it('corrects look-alike characters and reads the language of a French card', async () => {
-    texts = [french('EBO5-017')];
+    texts = [french('EBO5-017'), french('EBO5-017')];
 
-    await reading.handleScan(scan(1));
+    await attempts(2);
 
-    expect(cards).toEqual([{ cardNumber: 'EB05-017', language: 'fr' }]);
+    expect(counted()).toEqual(['EB05-017 fr']);
   });
 
   it('keeps reading while the language is unclear, then counts without it', async () => {
     texts = ['OP18-001', 'OP18-001', 'OP18-001'];
 
-    await reading.handleScan(scan(1));
-    await reading.handleScan(scan(1));
+    await attempts(2);
     expect(cards).toEqual([]);
-    expect(state.cardNumber).toBeUndefined();
-    await reading.handleScan(scan(1));
+    await attempts(1);
 
-    expect(cards).toEqual([{ cardNumber: 'OP18-001', language: undefined }]);
+    expect(counted()).toEqual(['OP18-001 ?']);
   });
 
-  it('counts a card removed before its language was clear', async () => {
-    texts = ['OP18-001'];
-    await reading.handleScan(scan(1));
+  it('counts a card removed after two reads without a clear language', async () => {
+    texts = ['OP18-001', 'OP18-001'];
+    await attempts(2);
 
     await reading.handleScan(scan(1, false));
 
-    expect(cards).toEqual([{ cardNumber: 'OP18-001', language: undefined }]);
+    expect(counted()).toEqual(['OP18-001 ?']);
     expect(state.cardNumber).toBe('OP18-001');
   });
 
@@ -108,24 +145,19 @@ describe('CardReading', () => {
     expect(captures).toBe(0);
   });
 
-  it('counts a card that left unread as unreadable', async () => {
-    await reading.handleScan(scan(1));
-    await reading.handleScan(scan(1, false));
-    await reading.handleScan(scan(1, false));
-
-    expect(cards).toEqual([undefined]);
-  });
-
   it('counts a card slid over another once read twice', async () => {
-    texts = [english('OP18-001'), french('OP18-002'), french('OP18-002')];
+    texts = [
+      english('OP18-001'),
+      english('OP18-001'),
+      french('OP18-002'),
+      french('OP18-002'),
+      french('OP18-002'),
+    ];
 
-    for (time = 0; time <= 600; time += 300) await reading.handleScan(scan(1));
+    for (time = 0; time <= 1200; time += 300) await attempts(1);
     await reading.handleScan(scan(1, false));
 
-    expect(cards).toEqual([
-      { cardNumber: 'OP18-001', language: 'en' },
-      { cardNumber: 'OP18-002', language: 'fr' },
-    ]);
+    expect(counted()).toEqual(['OP18-001 en', 'OP18-002 fr']);
   });
 
   it('does not count a passage cut by an interruption or a calibration', async () => {
@@ -136,17 +168,17 @@ describe('CardReading', () => {
     expect(cards).toEqual([]);
   });
 
-  it('retries until the number is read', async () => {
-    texts = ['blurry', 'OP18-001 OP18-002', english('OP18-001')];
+  it('retries until the number is read, ignoring unclear reads', async () => {
+    texts = ['blurry', 'OP18-001 OP18-002', english('OP18-001'), english('OP18-001')];
 
-    for (let i = 0; i < 3; i++) await reading.handleScan(scan(1));
+    await attempts(4);
 
-    expect(state).toMatchObject({ cardNumber: 'OP18-001', attempts: 3 });
+    expect(state).toMatchObject({ cardNumber: 'OP18-001', attempts: 4 });
   });
 
   it('keeps the number after the card left, until the next card', async () => {
-    texts = [english('OP18-001')];
-    await reading.handleScan(scan(1));
+    texts = [english('OP18-001'), english('OP18-001')];
+    await attempts(2);
 
     await reading.handleScan(scan(1, false));
     expect(state.cardNumber).toBe('OP18-001');
@@ -167,15 +199,15 @@ describe('CardReading', () => {
 
     expect(captures).toBe(1);
     expect(state.cardNumber).toBeUndefined();
-    expect(cards).toEqual([undefined]);
+    expect(counted()).toEqual([undefined]);
   });
 
   it('reports a failing engine and keeps trying', async () => {
-    texts = [new Error('no engine'), english('OP18-001')];
+    texts = [new Error('no engine'), english('OP18-001'), english('OP18-001')];
 
-    await reading.handleScan(scan(1));
+    await attempts(1);
     expect(state.failed).toBe(true);
-    await reading.handleScan(scan(1));
+    await attempts(2);
 
     expect(state).toMatchObject({ cardNumber: 'OP18-001', failed: false });
   });

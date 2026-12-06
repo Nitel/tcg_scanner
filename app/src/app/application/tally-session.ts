@@ -1,5 +1,13 @@
-import type { CountedCard } from '../domain/card-passage';
-import { addToTally, EMPTY_TALLY, type Tally } from '../domain/tally';
+import type { CardNumber } from '../domain/card-number';
+import type { Language } from '../domain/language';
+import {
+  addToTally,
+  changeQuantity,
+  changeUnreadable,
+  EMPTY_TALLY,
+  type CardKey,
+  type Tally,
+} from '../domain/tally';
 import type { SessionStoragePort } from './ports/session-storage.port';
 
 export interface TallySessionState {
@@ -13,8 +21,8 @@ export const INITIAL_SESSION_STATE: TallySessionState = { tally: EMPTY_TALLY, pr
 /** The counted cards, saved after each change so that closing the app loses nothing. */
 export class TallySession {
   private state = INITIAL_SESSION_STATE;
-  /** Cards counted before the saved tally was loaded. */
-  private early: (CountedCard | undefined)[] | undefined = [];
+  /** Changes made before the saved tally was loaded, applied to it once loaded. */
+  private early: ((tally: Tally) => Tally)[] | undefined = [];
   /** Writes run one after the other, so that the last one wins. */
   private writes: Promise<void> = Promise.resolve();
 
@@ -35,14 +43,30 @@ export class TallySession {
     // A reset happened while loading: the saved cards are discarded.
     if (!early) return;
     this.early = undefined;
-    this.emit({ tally: early.reduce(addToTally, saved ?? EMPTY_TALLY), problem });
+    this.emit({
+      tally: early.reduce((tally, change) => change(tally), saved ?? EMPTY_TALLY),
+      problem,
+    });
     if (early.length > 0) await this.save();
   }
 
   /** `undefined` adds an unreadable card. */
-  add(card: CountedCard | undefined): Promise<void> {
-    this.early?.push(card);
-    this.emit({ ...this.state, tally: addToTally(this.state.tally, card) });
+  add(card: CardKey | undefined): Promise<void> {
+    return this.change((tally) => addToTally(tally, card));
+  }
+
+  /** Manual correction of a line of the tally: `+1` or `-1` copy. */
+  adjust(cardNumber: CardNumber, language: Language | undefined, delta: number): Promise<void> {
+    return this.change((tally) => changeQuantity(tally, cardNumber, language, delta));
+  }
+
+  adjustUnreadable(delta: number): Promise<void> {
+    return this.change((tally) => changeUnreadable(tally, delta));
+  }
+
+  private change(change: (tally: Tally) => Tally): Promise<void> {
+    this.early?.push(change);
+    this.emit({ ...this.state, tally: change(this.state.tally) });
     return this.early ? Promise.resolve() : this.save();
   }
 
