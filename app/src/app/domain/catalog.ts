@@ -17,6 +17,8 @@ export function parseCatalog(data: unknown): Catalog | undefined {
     if (
       !cardNumber ||
       typeof card['setId'] !== 'string' ||
+      !Array.isArray(card['products']) ||
+      !card['products'].every((product) => typeof product === 'string') ||
       !Array.isArray(card['colors']) ||
       !card['colors'].every((color) => COLORS.includes(color as string)) ||
       !RARITIES.includes(card['rarity'] as string)
@@ -26,6 +28,7 @@ export function parseCatalog(data: unknown): Catalog | undefined {
     catalog.set(cardNumber, {
       cardNumber,
       setId: card['setId'],
+      products: card['products'] as string[],
       colors: card['colors'] as CardColor[],
       rarity: card['rarity'] as Rarity,
     });

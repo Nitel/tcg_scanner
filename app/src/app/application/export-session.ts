@@ -1,5 +1,6 @@
 import type { Catalog } from '../domain/catalog';
 import { buildExportRows, toCsv, toJson } from '../domain/export';
+import { buildProgress } from '../domain/progress';
 import type { Tally } from '../domain/tally';
 import { timestamp } from './file-name';
 import type { ExportPort } from './ports/export.port';
@@ -18,5 +19,5 @@ export async function exportTally(
   const fileName = `tcg-scanner-${timestamp(now)}.${format}`;
   await (format === 'csv'
     ? port.exportFile(fileName, toCsv(rows), 'text/csv')
-    : port.exportFile(fileName, toJson(rows), 'application/json'));
+    : port.exportFile(fileName, toJson(rows, buildProgress(tally, catalog)), 'application/json'));
 }

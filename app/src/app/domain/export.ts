@@ -2,6 +2,7 @@ import type { CardNumber } from './card-number';
 import type { Catalog } from './catalog';
 import type { CardColor, Rarity } from './catalog-card';
 import type { Language } from './language';
+import type { SetProgress } from './progress';
 import type { OutputCategory } from './scan-session';
 import type { Tally } from './tally';
 
@@ -16,6 +17,9 @@ export interface ExportRow {
   readonly rarity: Rarity | undefined;
   readonly quantity: number;
 }
+
+/** Product the cards are sorted for: its cards are `op18`, any other card `other_set` (ADR 005). */
+export const TARGET_PRODUCT = 'OP18';
 
 const CATEGORY_ORDER: readonly OutputCategory[] = [
   'op18',
@@ -44,6 +48,8 @@ function compareKeys(a: readonly number[], b: readonly number[]): number {
 function compareRows(a: ExportRow, b: ExportRow): number {
   return (
     CATEGORY_ORDER.indexOf(a.category) - CATEGORY_ORDER.indexOf(b.category) ||
+    // Cards the catalog does not know come last.
+    Number(a.setId === undefined) - Number(b.setId === undefined) ||
     (a.setId ?? '').localeCompare(b.setId ?? '') ||
     compareKeys(colorKey(a.colors), colorKey(b.colors)) ||
     RARITY_ORDER.indexOf(a.rarity ?? 'P') - RARITY_ORDER.indexOf(b.rarity ?? 'P') ||
@@ -53,32 +59,22 @@ function compareRows(a: ExportRow, b: ExportRow): number {
 }
 
 /**
- * Turns the tally into sorted export rows. The catalog decides the category: a number it knows is
- * `op18`, any other valid number is `other_set` (ADR 007). `alternative` stays empty until the
- * star can be detected (ADR 015).
+ * Turns the tally into sorted export rows. A card of the target product is `op18`; any other
+ * valid number is `other_set`, with its set, colors and rarity when the catalog knows it (ADR 007,
+ * ADR 019). `alternative` stays empty until the star can be detected (ADR 015).
  */
 export function buildExportRows(tally: Tally, catalog: Catalog): ExportRow[] {
   const rows: ExportRow[] = tally.lines.map(({ cardNumber, language, quantity }) => {
     const card = catalog.get(cardNumber);
-    return card
-      ? {
-          category: 'op18',
-          setId: card.setId,
-          cardNumber,
-          language,
-          colors: card.colors,
-          rarity: card.rarity,
-          quantity,
-        }
-      : {
-          category: 'other_set',
-          setId: undefined,
-          cardNumber,
-          language,
-          colors: [],
-          rarity: undefined,
-          quantity,
-        };
+    return {
+      category: card?.products.includes(TARGET_PRODUCT) ? 'op18' : 'other_set',
+      setId: card?.setId,
+      cardNumber,
+      language,
+      colors: card?.colors ?? [],
+      rarity: card?.rarity,
+      quantity,
+    };
   });
   if (tally.unreadable > 0) {
     rows.push({
@@ -120,8 +116,8 @@ export function toCsv(rows: readonly ExportRow[]): string {
   return `${BYTE_ORDER_MARK}${lines.join('\r\n')}\r\n`;
 }
 
-/** Same rows as objects. Unknown values are `null`; colors are a list. */
-export function toJson(rows: readonly ExportRow[]): string {
+/** Same rows as objects, then the progress of each set. Unknown values are `null`. */
+export function toJson(rows: readonly ExportRow[], progress: readonly SetProgress[] = []): string {
   return JSON.stringify(
     {
       rows: rows.map((row) => ({
@@ -133,6 +129,7 @@ export function toJson(rows: readonly ExportRow[]): string {
         rarity: row.rarity ?? null,
         quantity: row.quantity,
       })),
+      progress: progress.map(({ setId, owned, total }) => ({ set_id: setId, owned, total })),
     },
     null,
     2,

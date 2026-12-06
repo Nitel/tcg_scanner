@@ -61,7 +61,11 @@
     </p>
     @if (currentCard(); as card) {
       <p class="details">
-        {{ card.outOfSet ? 'Hors set' : card.rarity + ' · ' + card.color }}
+        {{
+          card.outOfSet
+            ? 'Inconnue du catalogue'
+            : card.setId + ' · ' + card.rarity + ' · ' + card.color
+        }}
       </p>
     }
     @if (reading.failed) {
@@ -120,6 +124,7 @@
       <tr>
         <th scope="col">Numéro</th>
         <th scope="col">Langue</th>
+        <th scope="col">Set</th>
         <th scope="col">Rareté</th>
         <th scope="col">Couleur</th>
         <th scope="col">Quantité</th>
@@ -130,19 +135,42 @@
         <tr>
           <td>{{ line.cardNumber }}</td>
           <td>{{ languageLabel(line.language) }}</td>
-          <td>{{ line.details?.outOfSet ? 'Hors set' : line.details?.rarity }}</td>
+          <td>{{ line.details?.setId }}</td>
+          <td>{{ line.details?.outOfSet ? 'Inconnue' : line.details?.rarity }}</td>
           <td>{{ line.details?.color }}</td>
           <td>{{ line.quantity }}</td>
         </tr>
       }
       @if (tally().unreadable) {
         <tr>
-          <td colspan="4">Illisibles</td>
+          <td colspan="5">Illisibles</td>
           <td>{{ tally().unreadable }}</td>
         </tr>
       }
     </tbody>
   </table>
+}
+@if (progress().length > 0) {
+  <section aria-labelledby="progress-title">
+    <h2 id="progress-title">Progression par set</h2>
+    @for (set of progress(); track set.setId) {
+      <details>
+        <summary>
+          {{ set.setId }} : {{ set.owned }} / {{ set.total }} ({{ percentOwned(set) }} %)
+          @if (isGrowing(set.setId)) {
+            · total approximatif
+          }
+        </summary>
+        <p>
+          @if (set.missing.length === 0) {
+            Set complet.
+          } @else {
+            Manquantes : {{ set.missing.join(', ') }}
+          }
+        </p>
+      </details>
+    }
+  </section>
 }
 @if (total() > 0) {
   <div class="actions">

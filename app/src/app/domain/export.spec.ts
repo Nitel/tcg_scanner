@@ -1,5 +1,4 @@
-import { parseCardNumber } from './card-number';
-import type { Catalog } from './catalog';
+import { parseCardNumber, type CardNumber } from './card-number';
 import type { CatalogCard } from './catalog-card';
 import { buildExportRows, toCsv, toJson } from './export';
 import type { Tally } from './tally';
@@ -13,10 +12,11 @@ const card = (
 ): CatalogCard => ({
   cardNumber: number(value),
   setId: 'OP99',
+  products: ['OP18'],
   colors,
   rarity,
 });
-const CATALOG: Catalog = new Map(
+const CATALOG = new Map<CardNumber, CatalogCard>(
   [
     card('OP99-001', ['yellow'], 'C'),
     card('OP99-002', ['red'], 'SR'),
@@ -25,6 +25,23 @@ const CATALOG: Catalog = new Map(
     card('OP99-005', ['green'], 'R'),
   ].map((entry) => [entry.cardNumber, entry]),
 );
+
+// Reprinted in the target product, with another set of origin.
+CATALOG.set(number('OP97-020'), {
+  cardNumber: number('OP97-020'),
+  setId: 'OP97',
+  products: ['OP97', 'OP18'],
+  colors: ['black'],
+  rarity: 'SEC',
+});
+// Known, but not in the target product.
+CATALOG.set(number('OP98-010'), {
+  cardNumber: number('OP98-010'),
+  setId: 'OP98',
+  products: ['OP98'],
+  colors: ['blue'],
+  rarity: 'UC',
+});
 
 const TALLY: Tally = {
   lines: [
@@ -35,6 +52,8 @@ const TALLY: Tally = {
     { cardNumber: number('OP99-005'), language: 'en', quantity: 3 },
     { cardNumber: number('OP98-010'), language: 'fr', quantity: 5 },
     { cardNumber: number('OP98-010'), language: 'en', quantity: 1 },
+    { cardNumber: number('OP97-020'), language: 'en', quantity: 1 },
+    { cardNumber: number('XX01-001'), language: 'en', quantity: 1 },
   ],
   unreadable: 2,
 };
@@ -44,7 +63,8 @@ describe('buildExportRows', () => {
     const rows = buildExportRows(TALLY, CATALOG);
 
     expect(rows.map((r) => [r.category, r.cardNumber ?? '', r.language ?? ''].join(' '))).toEqual([
-      // red (SR before C), then green, then yellow, then the multicolor card
+      // set of origin first, then red (SR before C), green, yellow, and the multicolor card
+      'op18 OP97-020 en',
       'op18 OP99-002 fr',
       'op18 OP99-003 ',
       'op18 OP99-005 en',
@@ -53,22 +73,29 @@ describe('buildExportRows', () => {
       'unreadable  ',
       'other_set OP98-010 en',
       'other_set OP98-010 fr',
+      // unknown to the catalog: last
+      'other_set XX01-001 en',
     ]);
   });
 
-  it('keeps unknown values empty', () => {
-    const [unreadable, otherSet] = buildExportRows(TALLY, CATALOG).filter(
-      (r) => r.category === 'unreadable' || r.cardNumber === 'OP98-010',
-    );
+  it('fills the data of known cards outside the target product, and nothing else', () => {
+    const rows = buildExportRows(TALLY, CATALOG);
+    const find = (number?: string) => rows.find((r) => r.cardNumber === number);
 
-    expect(unreadable).toMatchObject({ setId: undefined, cardNumber: undefined, quantity: 2 });
-    expect(otherSet).toMatchObject({ setId: undefined, colors: [], rarity: undefined });
+    expect(find('OP98-010')).toMatchObject({ category: 'other_set', setId: 'OP98', rarity: 'UC' });
+    expect(find('OP97-020')).toMatchObject({ category: 'op18', setId: 'OP97' });
+    expect(find('XX01-001')).toMatchObject({ setId: undefined, colors: [], rarity: undefined });
+    expect(find(undefined)).toMatchObject({
+      category: 'unreadable',
+      setId: undefined,
+      quantity: 2,
+    });
   });
 
   it('exports the total number of cards counted', () => {
     const total = buildExportRows(TALLY, CATALOG).reduce((sum, row) => sum + row.quantity, 0);
 
-    expect(total).toBe(2 + 1 + 4 + 1 + 3 + 5 + 1 + 2);
+    expect(total).toBe(2 + 1 + 4 + 1 + 3 + 5 + 1 + 1 + 1 + 2);
   });
 });
 
@@ -79,7 +106,9 @@ describe('toCsv', () => {
 
     expect(csv.charCodeAt(0)).toBe(0xfeff);
     expect(lines[0]).toBe('category;set_id;card_number;language;color;rarity;quantity');
-    expect(lines[1]).toBe('op18;OP99;OP99-002;fr;red;SR;1');
+    expect(lines[1]).toBe('op18;OP97;OP97-020;en;black;SEC;1');
+    expect(lines).toContain('op18;OP99;OP99-002;fr;red;SR;1');
+    expect(lines).toContain('other_set;OP98;OP98-010;fr;blue;UC;5');
     expect(lines).toContain('op18;OP99;OP99-004;en;red/green;L;1');
     expect(lines).toContain('unreadable;;;;;;2');
     expect(lines.at(-1)).toBe('');
@@ -104,10 +133,14 @@ describe('toCsv', () => {
 
 describe('toJson', () => {
   it('writes the same rows, with null for unknown values', () => {
-    const { rows } = JSON.parse(toJson(buildExportRows(TALLY, CATALOG)));
+    const progress = [{ setId: 'OP99', owned: 2, total: 5, missing: [] }];
+    const { rows, progress: written } = JSON.parse(
+      toJson(buildExportRows(TALLY, CATALOG), progress),
+    );
 
-    expect(rows).toHaveLength(8);
-    expect(rows[0]).toEqual({
+    expect(rows).toHaveLength(10);
+    expect(written).toEqual([{ set_id: 'OP99', owned: 2, total: 5 }]);
+    expect(rows[1]).toEqual({
       category: 'op18',
       set_id: 'OP99',
       card_number: 'OP99-002',

@@ -28,6 +28,7 @@ import {
 } from '../../application/tally-session';
 import type { Catalog } from '../../domain/catalog';
 import type { Language } from '../../domain/language';
+import { buildProgress, GROWING_SETS, percentOwned } from '../../domain/progress';
 import { totalCards } from '../../domain/tally';
 import { CAMERA_PORT } from '../camera.token';
 import { CARD_DETECTOR_PORT } from '../card-detector.token';
@@ -87,6 +88,12 @@ export class CameraPreviewScreen implements OnDestroy {
     }));
   });
   protected readonly languageLabel = languageLabel;
+  protected readonly percentOwned = percentOwned;
+  protected readonly isGrowing = (setId: string): boolean => GROWING_SETS.includes(setId);
+  protected readonly progress = computed(() => {
+    const catalog = this.catalog();
+    return catalog ? buildProgress(this.tally(), catalog) : [];
+  });
   protected readonly sessionState = signal<TallySessionState>(INITIAL_SESSION_STATE);
   private readonly session = new TallySession(inject(SESSION_STORAGE_PORT), (state) =>
     this.sessionState.set(state),
