@@ -1,123 +1,202 @@
-<h1>Scan</h1>
+<h1 class="sr-only">Scan</h1>
 
-<div class="actions">
-  <button type="button" class="btn" (click)="start()" [disabled]="store.isCameraActive()">
-    Démarrer la caméra
-  </button>
-  <button
-    type="button"
-    class="btn btn--secondary"
-    (click)="store.stopCamera()"
-    [disabled]="!store.isCameraActive()"
-  >
-    Arrêter
-  </button>
-  <button
-    type="button"
-    class="btn btn--secondary"
-    (click)="store.calibrate()"
-    [disabled]="
-      store.previewState().status !== 'running' || store.scanState().calibration === 'pending'
-    "
-  >
-    Calibrer le fond
-  </button>
+<div class="scan">
+  <div class="camera" [attr.data-zone]="view().zone" aria-label="Aperçu de la caméra">
+    <div class="frame" [style.--ratio]="frameRatio()">
+      <div #previewHost class="video"></div>
+      @if (store.zoneStyle(); as zone) {
+        <div
+          class="zone"
+          aria-hidden="true"
+          [style.left]="zone.left"
+          [style.top]="zone.top"
+          [style.width]="zone.width"
+          [style.height]="zone.height"
+        >
+          <i></i><i></i><i></i><i></i>
+        </div>
+      }
+    </div>
+    @if (view().cover !== 'none') {
+      <div class="cover">
+        <b>{{ view().title }}</b>
+        <span>{{ view().text }}</span>
+      </div>
+    }
+  </div>
+
+  <div class="side">
+    <section class="card readout" [attr.data-tone]="view().tone" aria-label="Carte lue">
+      <button
+        type="button"
+        class="btn btn--round diag"
+        aria-label="Diagnostic"
+        (click)="diagnosticOpen.set(true)"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="8.5" />
+          <path d="M12 12l3.4-3.4" />
+          <circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none" />
+        </svg>
+      </button>
+      <span class="pill">{{ view().pill }}</span>
+      @let reading = store.readingState();
+      <div class="bignum tabular" [class.dim]="dimmed() || !reading.cardNumber" aria-live="polite">
+        @if (reading.cardNumber) {
+          {{ reading.cardNumber
+          }}<span class="badge lang">{{ languageLabel(reading.language) }}</span>
+        } @else if (store.scanState().cardPresent) {
+          Lecture…
+        } @else {
+          —
+        }
+      </div>
+      <div class="meta">
+        @if (reading.cardNumber && store.currentCard(); as card) {
+          @if (card.outOfSet) {
+            <span class="chip">Inconnue du catalogue</span>
+          } @else {
+            <span class="chip">{{ card.setId }} · {{ card.rarity }}</span>
+            <span class="chip">
+              @for (color of card.colors; track color) {
+                <span class="dot" [style.--dot]="'var(--c-' + color + ')'"></span>
+              }
+              {{ card.color }}
+            </span>
+          }
+        }
+      </div>
+    </section>
+
+    <div class="banner" [attr.data-tone]="view().tone" role="status">
+      <div class="icon" aria-hidden="true">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          @switch (view().tone) {
+            @case ('good') {
+              <path d="M5 12.5l4.5 4.5L19 7.5" />
+            }
+            @case ('warn') {
+              <circle cx="12" cy="12" r="8" />
+              <path d="M12 8v4l3 2" />
+            }
+            @case ('bad') {
+              <path d="M12 7v6M12 17h.01" />
+            }
+            @default {
+              <rect x="6" y="3" width="12" height="18" rx="2" />
+            }
+          }
+        </svg>
+      </div>
+      <div class="what">
+        <b>{{ view().title }}</b>
+        <span>{{ view().text }}</span>
+      </div>
+      <div class="count tabular">
+        <b>{{ store.total() }}</b>
+        <span>cartes</span>
+      </div>
+    </div>
+
+    <div class="actions">
+      @if (running()) {
+        <button
+          type="button"
+          class="btn"
+          [class.btn--secondary]="store.scanState().calibration === 'done'"
+          [disabled]="store.scanState().calibration === 'pending'"
+          (click)="store.calibrate()"
+        >
+          {{ store.scanState().calibration === 'done' ? 'Recalibrer' : 'Calibrer le fond' }}
+        </button>
+        <button type="button" class="btn btn--secondary" (click)="store.stopCamera()">
+          Arrêter
+        </button>
+      } @else {
+        <button
+          type="button"
+          class="btn start"
+          [disabled]="store.isCameraActive()"
+          (click)="start()"
+        >
+          Démarrer la caméra
+        </button>
+      }
+    </div>
+  </div>
 </div>
 
-<label class="capture">
-  <input
-    type="checkbox"
-    [checked]="store.captureState().enabled"
-    (change)="toggleCapture($event)"
-  />
-  Photographier chaque carte (jeu d’essai)
-</label>
-@if (store.captureState(); as capture) {
-  @if (capture.enabled) {
-    <p role="status">
-      Photos : {{ capture.saved }}
-      @if (capture.lastSize; as size) {
-        ({{ size.width }} × {{ size.height }})
+<app-sheet [open]="diagnosticOpen()" title="Diagnostic" (closed)="diagnosticOpen.set(false)">
+  @if (store.stats(); as stats) {
+    <dl class="diag-grid">
+      <div>
+        <dt>images par seconde</dt>
+        <dd class="tabular">{{ stats.framesPerSecond ?? '…' }}</dd>
+      </div>
+      <div>
+        <dt>image analysée</dt>
+        <dd class="tabular">{{ stats.width }} × {{ stats.height }}</dd>
+      </div>
+      @if (store.scanState().observation; as observation) {
+        <div>
+          <dt>occupation du cadre</dt>
+          <dd class="tabular">{{ percent(observation.occupancy) }}</dd>
+        </div>
+        <div>
+          <dt>bloc le plus faible</dt>
+          <dd class="tabular">{{ percent(observation.coverage) }}</dd>
+        </div>
+        <div>
+          <dt>mouvement</dt>
+          <dd class="tabular">{{ observation.motion.toFixed(1) }}</dd>
+        </div>
       }
-      · dossier {{ capture.session }}
-    </p>
-    @if (capture.failed) {
-      <p role="alert">La photo n’a pas pu être enregistrée.</p>
-    }
+      @if (store.readingState().lastAttemptMs; as milliseconds) {
+        <div>
+          <dt>lecture, essai {{ store.readingState().attempts }}</dt>
+          <dd class="tabular">{{ milliseconds }} ms</dd>
+        </div>
+      }
+    </dl>
+  } @else {
+    <p class="note">Démarrez la caméra pour voir les mesures.</p>
   }
-}
 
-@if (store.previewState().status === 'starting') {
-  <p role="status">Démarrage…</p>
-}
-@if (store.cameraFailure(); as message) {
-  <p role="alert">{{ message }}</p>
-}
-@if (store.previewState().status === 'running') {
-  @let scan = store.scanState();
-  <p class="status" role="status">
-    @if (scan.calibration !== 'done') {
-      Videz le cadre puis touchez « Calibrer le fond ».
-    } @else if (scan.cardPresent && store.captureState().done) {
-      Photo prise : retirez la carte
-    } @else if (scan.cardPresent && store.captureState().enabled) {
-      Ne bougez pas, photo en cours…
-    } @else if (scan.cardPresent) {
-      Carte détectée
-    } @else if (scan.cardIncomplete) {
-      Placez la carte entière dans le cadre
-    } @else {
-      Cadre vide
-    }
-  </p>
-  @if (store.readingState(); as reading) {
-    <p class="number" aria-live="assertive">
-      {{ reading.cardNumber ?? (scan.cardPresent ? 'Lecture…' : '—') }}
-      @if (reading.cardNumber) {
-        <span class="language">{{ languageLabel(reading.language) }}</span>
-      }
-    </p>
-    @if (store.currentCard(); as card) {
-      <p class="details">
-        {{
-          card.outOfSet
-            ? 'Inconnue du catalogue'
-            : card.setId + ' · ' + card.rarity + ' · ' + card.color
-        }}
+  <label class="capture">
+    <input
+      type="checkbox"
+      [checked]="store.captureState().enabled"
+      (change)="toggleCapture($event)"
+    />
+    Photographier chaque carte (jeu d’essai)
+  </label>
+  @if (store.captureState(); as capture) {
+    @if (capture.enabled) {
+      <p class="note" role="status">
+        Photos : {{ capture.saved }}
+        @if (capture.lastSize; as size) {
+          ({{ size.width }} × {{ size.height }})
+        }
+        · dossier {{ capture.session }}
       </p>
-    }
-    @if (reading.failed) {
-      <p role="alert">La lecture de texte ne fonctionne pas sur cet appareil.</p>
+      @if (capture.failed) {
+        <p role="alert">La photo n’a pas pu être enregistrée.</p>
+      }
     }
   }
-}
-<p>Comptées : {{ store.total() }} · dont illisibles : {{ store.tally().unreadable }}</p>
-@if (store.stats(); as stats) {
-  <p class="diagnostics">
-    analyse {{ stats.width }} × {{ stats.height }} · {{ stats.framesPerSecond ?? '…' }} images/s
-    @if (store.scanState().observation; as observation) {
-      · occupation {{ (observation.occupancy * 100).toFixed(0) }} % · bloc le plus faible
-      {{ (observation.coverage * 100).toFixed(0) }} % · mouvement
-      {{ observation.motion.toFixed(1) }}
-    }
-    @if (store.readingState().lastAttemptMs; as milliseconds) {
-      · lecture {{ milliseconds }} ms, essai {{ store.readingState().attempts }}
-    }
-  </p>
-}
-
-<div class="viewport">
-  <div #previewHost></div>
-  @if (store.zoneStyle(); as zone) {
-    <div
-      class="zone"
-      aria-hidden="true"
-      [class.calibrated]="store.scanState().calibration === 'done'"
-      [class.present]="store.scanState().cardPresent"
-      [style.left]="zone.left"
-      [style.top]="zone.top"
-      [style.width]="zone.width"
-      [style.height]="zone.height"
-    ></div>
-  }
-</div>
+  <p class="note">À utiliser pour constituer un jeu d’essai ; rien n’est exporté.</p>
+</app-sheet>
