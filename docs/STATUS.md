@@ -10,8 +10,9 @@ Dernière mise à jour : 2026-11-28
 ## En cours
 Refonte de l'interface (ADR 021), en 4 PR. Maquette validée.
 - PR 1 fusionnée (#16).
-- `feat/ui-shell` (PR 2, 1re partie, 164 tests) : état partagé (`ScannerStore`), navigation par onglets Scan / Récap / Export, la page actuelle répartie en trois écrans provisoires.
-  - [x] sur le téléphone : onglets et navigation vérifiés ; le Récap provisoire déborde sur le côté et supprime une ligne sans confirmation : repris dans la branche suivante
+- `feat/ui-shell` (structure, 164 tests) : état partagé et trois onglets, commitée.
+- `feat/ui-recap` (172 tests, empilée sur la précédente, à pousser après elle) : Récap refait selon la maquette : lignes groupées par set sans défilement horizontal, sélecteur Cartes / Sets, progression avec manquantes, feuille du bas pour la confirmation, le journal et la remise à zéro. Retirer le dernier exemplaire d'une carte demande confirmation.
+  - [x] sur le téléphone : plus de défilement horizontal, confirmation à la suppression d'une ligne, feuille du bas, sets et manquantes : validés
 
 Limite du comptage (ADR 017) : sans vider le cadre, un doublon à la suite et un dos ne sont pas comptés. Non vérifié : total sur une série d'une trentaine de cartes.
 
@@ -22,8 +23,8 @@ Rien.
 
 ## Prochaine étape
 1. Refonte, PR 2 (2e partie) : nouvel écran de scan sans défilement et feuille du bas. PR 3 : Récap. PR 4 : export et finitions.
-2. Réflexion matérielle avant le mode pile : comment stocker et maintenir la pile sous la caméra (hauteur du dessus constante, alignement, éclairage fixe), et ce que cela change pour la lecture.
-3. Mode pile : nouvelle carte au mouvement (immobile, mouvement, immobile), même numéro ou dos compris. Demandera un ADR qui revoit les ADR 006 et 017.
+2. Réflexion matérielle, **après la refonte** : voir `docs/materiel.md` (piste : un poste de passage plutôt que scanner la pile).
+3. Mode pile (peut-être inutile avec le poste de passage) : nouvelle carte au mouvement (immobile, mouvement, immobile), même numéro ou dos compris. Demandera un ADR qui revoit les ADR 006 et 017.
 
 ## À vérifier
 - Lecture du numéro des cartes françaises : 10 / 15 sur une lecture (chiffre voisin collé, numéro non lu).
