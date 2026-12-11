@@ -131,9 +131,9 @@
   position: absolute;
   top: var(--space-2);
   right: var(--space-2);
-  // Rond : la hauteur minimale d'un bouton (48 px) la rendrait plus haute que large.
-  width: 40px;
-  height: 40px;
+  // Rond, et d'au moins 44 px pour rester facile à toucher.
+  width: 44px;
+  height: 44px;
   min-height: 0;
 
   svg {
@@ -160,6 +160,13 @@
   margin-left: 6px;
   font-size: 0.4em;
   vertical-align: 0.55em;
+}
+
+.warning {
+  margin: var(--space-1) 0 0;
+  color: var(--bad-ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
 }
 
 .meta {

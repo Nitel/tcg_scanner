@@ -1,31 +1,55 @@
-<h1>Export</h1>
+<header>
+  <h1>
+    Export <small class="tabular">{{ store.total() }} cartes</small>
+  </h1>
+  <div class="buttons">
+    <button
+      type="button"
+      class="btn"
+      [disabled]="
+        store.total() === 0 || store.catalogMissing() || store.exportState() === 'sharing'
+      "
+      (click)="store.exportFile('csv')"
+    >
+      Exporter en CSV
+    </button>
+    <button
+      type="button"
+      class="btn btn--secondary"
+      [disabled]="
+        store.total() === 0 || store.catalogMissing() || store.exportState() === 'sharing'
+      "
+      (click)="store.exportFile('json')"
+    >
+      Exporter en JSON
+    </button>
+  </div>
+  @if (store.exportState() === 'failed') {
+    <p class="note" role="alert">L’export a échoué. Réessayez.</p>
+  } @else if (store.exportState() === 'sharing') {
+    <p class="note" role="status">Ouverture du menu de partage…</p>
+  } @else if (store.total() === 0) {
+    <p class="note">Aucune carte comptée : il n’y a rien à exporter.</p>
+  } @else if (store.catalogMissing()) {
+    <p class="note">Export impossible sans catalogue : il classe les cartes selon le set.</p>
+  } @else {
+    <p class="note">Le fichier est partagé par le menu d’Android : vous choisissez où il va.</p>
+  }
+</header>
 
-<p>Comptées : {{ store.total() }}</p>
-@if (store.total() === 0) {
-  <p>Aucune carte comptée : il n’y a rien à exporter.</p>
+@if (store.exportPreview().length > 0) {
+  <pre class="preview" tabindex="0" aria-label="Aperçu du fichier CSV">{{
+    store.exportPreview().join('\n')
+  }}</pre>
+} @else {
+  <p class="preview placeholder">L’aperçu du fichier apparaîtra ici.</p>
 }
-<div class="actions">
-  <button
-    type="button"
-    class="btn"
-    (click)="store.exportFile('csv')"
-    [disabled]="store.total() === 0 || store.catalogMissing()"
-  >
-    Exporter en CSV
-  </button>
-  <button
-    type="button"
-    class="btn btn--secondary"
-    (click)="store.exportFile('json')"
-    [disabled]="store.total() === 0 || store.catalogMissing()"
-  >
-    Exporter en JSON
-  </button>
-</div>
-@if (store.catalogMissing()) {
-  <p>Export impossible sans catalogue : il classe les cartes selon le set.</p>
-}
-@if (store.exportFailed()) {
-  <p role="alert">L’export a échoué.</p>
-}
-<p class="note">Le fichier est partagé par le menu d’Android : vous choisissez où il va.</p>
+
+<footer class="card">
+  <span>Catalogue</span>
+  @if (store.catalogSummary(); as catalog) {
+    <span class="tabular">{{ catalog.cards }} cartes · {{ catalog.sets }} sets</span>
+  } @else {
+    <span>absent ou illisible</span>
+  }
+</footer>

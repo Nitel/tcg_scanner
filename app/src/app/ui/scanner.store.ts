@@ -17,6 +17,7 @@ import {
 import type { CardNumber } from '../domain/card-number';
 import type { Catalog } from '../domain/catalog';
 import type { JournalEntry } from '../domain/journal';
+import { buildExportRows, csvLines } from '../domain/export';
 import type { Language } from '../domain/language';
 import { buildProgress } from '../domain/progress';
 import { totalCards } from '../domain/tally';
@@ -48,7 +49,8 @@ export class ScannerStore {
   readonly readingState = signal<ReadingState>(INITIAL_READING_STATE);
   readonly captureState = signal<EvalCaptureState>(INITIAL_CAPTURE_STATE);
   readonly sessionState = signal<TallySessionState>(INITIAL_SESSION_STATE);
-  readonly exportFailed = signal(false);
+  /** `sharing` lasts while the system share menu is open. */
+  readonly exportState = signal<'idle' | 'sharing' | 'failed'>('idle');
   /** A card has just left without being read: shown for a few seconds. */
   readonly unreadableFlash = signal(false);
   private flashTimer: ReturnType<typeof setTimeout> | undefined;
@@ -96,6 +98,16 @@ export class ScannerStore {
   readonly tally = computed(() => this.sessionState().tally);
   readonly total = computed(() => totalCards(this.tally()));
   readonly catalogMissing = computed(() => this.catalog() === undefined);
+  readonly catalogSummary = computed(() => {
+    const catalog = this.catalog();
+    if (!catalog) return undefined;
+    return { cards: catalog.size, sets: new Set([...catalog.values()].map((c) => c.setId)).size };
+  });
+  /** The CSV file as it will be written, one line per entry, for the export preview. */
+  readonly exportPreview = computed(() => {
+    const catalog = this.catalog();
+    return catalog && this.total() > 0 ? csvLines(buildExportRows(this.tally(), catalog)) : [];
+  });
   readonly isCameraActive = computed(() => {
     const { status } = this.previewState();
     return status === 'starting' || status === 'running';
@@ -187,11 +199,12 @@ export class ScannerStore {
   async exportFile(format: ExportFormat): Promise<void> {
     const catalog = this.catalog();
     if (!catalog) return;
-    this.exportFailed.set(false);
+    this.exportState.set('sharing');
     try {
       await exportTally(format, this.tally(), catalog, this.exporter);
+      this.exportState.set('idle');
     } catch {
-      this.exportFailed.set(true);
+      this.exportState.set('failed');
     }
   }
 

@@ -1,21 +1,87 @@
-// Écran provisoire : il sera remplacé par la nouvelle mise en page de l'export.
+// L'export tient dans l'écran : seul l'aperçu du fichier défile, dans son cadre.
 :host {
-  display: block;
-  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  height: 100%;
+  padding: var(--space-4) var(--space-4) var(--space-3);
+  container-type: size;
+}
+
+header {
+  display: grid;
+  flex: none;
+  gap: var(--space-3);
 }
 
 h1 {
-  margin-bottom: var(--space-3);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
   font-size: 1.75rem;
+
+  small {
+    color: var(--muted);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    letter-spacing: 0;
+  }
 }
 
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
+.buttons {
+  display: grid;
+  gap: var(--space-3);
 }
 
 .note {
+  margin: 0;
   color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.preview {
+  flex: 1 1 0;
+  min-height: 0;
+  margin: 0;
+  padding: var(--space-3) 14px;
+  overflow: auto;
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  line-height: 1.55;
+}
+
+.placeholder {
+  display: grid;
+  place-items: center;
+  font-family: var(--font);
   font-size: 0.875rem;
+}
+
+footer {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+
+  span:last-child {
+    color: var(--muted);
+    font-size: 0.8125rem;
+  }
+}
+
+@container (min-width: 520px) {
+  :host {
+    max-width: 640px;
+    margin-inline: auto;
+  }
+
+  .buttons {
+    grid-template-columns: 1fr 1fr;
+  }
 }

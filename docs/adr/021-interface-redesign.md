@@ -1,6 +1,6 @@
 # ADR 021 : refonte de l'interface
 
-- Statut : Accepté (mise en œuvre en 4 PR ; PR 1 faite)
+- Statut : Accepté (réalisé)
 - Date : 2026-12-06
 
 ## Contexte
